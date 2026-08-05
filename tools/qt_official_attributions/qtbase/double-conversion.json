@@ -1,0 +1,12 @@
+{
+  "Id": "double-conversion",
+  "Name": "double-conversion",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt Core string to double conversion.",
+  "License": "BSD 3-Clause License",
+  "LicenseId": "BSD-3-Clause",
+  "LicenseFile": "licenses/Qt/LICENSES/BSD-3-Clause.txt",
+  "Version": "3.4.0",
+  "Homepage": "https://github.com/google/double-conversion",
+  "Copyright": "Copyright 2006-2026, the V8 project authors. All rights reserved."
+}

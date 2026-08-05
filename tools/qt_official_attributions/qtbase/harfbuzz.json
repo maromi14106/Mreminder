@@ -1,0 +1,12 @@
+{
+  "Id": "harfbuzz",
+  "Name": "HarfBuzz",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt Core / Qt GUI font layout engine.",
+  "License": "Old MIT / HarfBuzz License",
+  "LicenseId": "HarfBuzz",
+  "LicenseFile": "licenses/Qt/LICENSES/HarfBuzz.txt",
+  "Version": "14.2.0",
+  "Homepage": "https://harfbuzz.github.io/",
+  "Copyright": "Copyright (C) 2010,2011,2012 Google, Inc.\nCopyright (C) 2012 Mozilla Foundation\nCopyright (C) 2011 Codethink Limited\nCopyright (C) 2008,2010 Nokia Corporation and/or its subsidiary(-ies)\nCopyright (C) 2009 Keith Stribley\nCopyright (C) 2009 Martin Hosken and SIL International\nCopyright (C) 2007 Chris Wilson\nCopyright (C) 2006 Behdad Esfahbod\nCopyright (C) 2005 David Turner\nCopyright (C) 2004,2007,2008,2009,2010 Red Hat, Inc.\nCopyright (C) 1998-2004 David Turner and Werner Lemberg"
+}

@@ -1,0 +1,12 @@
+{
+  "Id": "freetype",
+  "Name": "FreeType",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt GUI font rendering.",
+  "License": "FreeType License / FTL",
+  "LicenseId": "FTL",
+  "LicenseFile": "licenses/Qt/LICENSES/FTL.txt",
+  "Version": "2.14.3",
+  "Homepage": "https://www.freetype.org/",
+  "Copyright": "Portions of this software are copyright (C) 2026 The FreeType Project (www.freetype.org). All rights reserved."
+}

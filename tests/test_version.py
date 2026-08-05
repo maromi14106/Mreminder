@@ -1,6 +1,11 @@
 """Test version module."""
 
-from core.version import APP_NAME, APP_VERSION
+from core.version import (
+    APP_NAME,
+    APP_VERSION,
+    get_release_hash_name,
+    get_release_zip_name,
+)
 
 
 def test_app_version():
@@ -70,3 +75,15 @@ def test_windows_version_info():
     )
     assert orig_filename_match is not None, "OriginalFilename not found"
     assert orig_filename_match.group(1) == f"{APP_NAME}.exe"
+
+
+def test_get_release_zip_name():
+    """Test release zip name generation."""
+    assert get_release_zip_name() == f"{APP_NAME}-v{APP_VERSION}-windows-x64.zip"
+
+
+def test_get_release_hash_name():
+    """Test release hash name generation."""
+    assert (
+        get_release_hash_name() == f"{APP_NAME}-v{APP_VERSION}-windows-x64.sha256.txt"
+    )

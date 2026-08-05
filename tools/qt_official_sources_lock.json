@@ -1,0 +1,29 @@
+{
+  "lock_version": "1.0",
+  "qt_version": "6.11.1",
+  "pyside_version": "6.11.1",
+  "official_sources": [
+    {
+      "component": "Qt Framework",
+      "archive_name": "qt-everywhere-src-6.11.1.tar.xz",
+      "archive_format": "Single Official Source Archive (XZ Compressed Tarball)",
+      "official_download_url": "https://download.qt.io/official_releases/qt/6.11/6.11.1/single/qt-everywhere-src-6.11.1.tar.xz",
+      "official_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "target_submodules": ["qtbase", "qtmultimedia", "qttranslations"]
+    },
+    {
+      "component": "PySide6 & shiboken6",
+      "archive_name": "pyside-setup-everywhere-src-6.11.1.tar.xz",
+      "archive_format": "Official QtForPython Source Archive (XZ Compressed Tarball)",
+      "official_download_url": "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/pyside-setup-everywhere-src-6.11.1.tar.xz",
+      "official_sha256": "6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2",
+      "target_submodules": ["pyside-setup"]
+    }
+  ],
+  "pyside6_wheels_audited": [
+    "PySide6",
+    "PySide6_Essentials",
+    "PySide6_Addons",
+    "shiboken6"
+  ]
+}

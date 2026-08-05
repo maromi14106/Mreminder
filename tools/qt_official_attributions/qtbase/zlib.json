@@ -1,0 +1,12 @@
+{
+  "Id": "zlib",
+  "Name": "zlib",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt Core data compression (qcompress/quncompress).",
+  "License": "zlib License",
+  "LicenseId": "Zlib",
+  "LicenseFile": "licenses/Qt/LICENSES/Zlib.txt",
+  "Version": "1.3.2",
+  "Homepage": "https://www.zlib.net/",
+  "Copyright": "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler"
+}

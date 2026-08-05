@@ -12,19 +12,19 @@ class TrayController(QObject):
     quit_requested = Signal()
     quick_add_requested = Signal(int)
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(self, icon: QIcon, parent: QObject | None = None) -> None:
         """Initialize the tray controller."""
         super().__init__(parent)
         self._tray_icon = QSystemTrayIcon(self)
 
-        # Set temporary icon
-        app = QApplication.instance()
-        icon: QIcon
-        if app is not None:
-            # Type ignore since instance might be QCoreApplication and we assume QApplication
-            icon = app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon)  # type: ignore
-        else:
-            icon = QIcon()
+        if icon.isNull():
+            app = QApplication.instance()
+            if app is not None:
+                # Type ignore since instance might be QCoreApplication and we assume QApplication
+                icon = app.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon)  # type: ignore
+            else:
+                icon = QIcon()
+
         self._tray_icon.setIcon(icon)
 
         self._menu = QMenu()
@@ -37,6 +37,12 @@ class TrayController(QObject):
 
         self._tray_icon.show()
         self._tray_icon.activated.connect(self._on_activated)
+
+    def close(self) -> None:
+        """Close the tray icon and remove context menu. Safe to call multiple times."""
+        if self._tray_icon.isVisible():
+            self._tray_icon.hide()
+        self._tray_icon.setContextMenu(None)
 
     def _build_menu(self) -> None:
         """Build the tray menu."""

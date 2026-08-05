@@ -1,0 +1,12 @@
+{
+  "Id": "tlsf",
+  "Name": "Two-Level Segregated Fit memory allocator (TLSF)",
+  "QDocModule": "qtmultimedia",
+  "QtUsage": "Used in Qt Multimedia audio buffer management.",
+  "License": "BSD 3-Clause License",
+  "LicenseId": "BSD-3-Clause",
+  "LicenseFile": "licenses/Qt/LICENSES/BSD-3-Clause.txt",
+  "Version": "3.1",
+  "Homepage": "http://tlsf.baisoku.org/",
+  "Copyright": "Copyright (c) 2006-2016, Matthew Conte"
+}

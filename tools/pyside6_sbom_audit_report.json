@@ -1,0 +1,25 @@
+{
+  "audit_target": "PySide6 6.11.1 Wheels & Installed Trees",
+  "wheels_audited": [
+    "PySide6",
+    "PySide6_Essentials",
+    "PySide6_Addons",
+    "shiboken6"
+  ],
+  "sbom_status": "NOT_FOUND",
+  "search_directories": [
+    ".venv/Lib/site-packages/PySide6",
+    ".venv/Lib/site-packages/shiboken6",
+    ".venv/Lib/site-packages/PySide6_Essentials*",
+    ".venv/Lib/site-packages/PySide6_Addons*"
+  ],
+  "search_patterns": [
+    "*.spdx",
+    "*.spdx.json",
+    "*.cyclonedx",
+    "*sbom*.json",
+    "*sbom*.txt",
+    "REUSE.toml"
+  ],
+  "finding_details": "No standalone machine-readable SBOM (SPDX / CycloneDX / JSON) files were packaged within the official PySide6 6.11.1 Windows wheel distributions or installed site-packages directories. Third-party attributions are supplied via Qt source tarballs."
+}

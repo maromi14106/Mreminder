@@ -1,0 +1,12 @@
+{
+  "Id": "pcre2",
+  "Name": "PCRE2",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt Core regular expression processing (QRegularExpression).",
+  "License": "BSD 3-Clause Clear License",
+  "LicenseId": "BSD-3-Clause-Clear",
+  "LicenseFile": "licenses/Qt/LICENSES/BSD-3-Clause-Clear.txt",
+  "Version": "10.47",
+  "Homepage": "https://www.pcre.org/",
+  "Copyright": "Written by: Philip Hazel\nCopyright (c) 1997-2024 University of Cambridge\nAll rights reserved."
+}

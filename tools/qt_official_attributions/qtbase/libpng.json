@@ -1,0 +1,12 @@
+{
+  "Id": "libpng",
+  "Name": "libpng",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt GUI image reader plugin.",
+  "License": "PNG Reference Library License version 2",
+  "LicenseId": "libpng-2.0",
+  "LicenseFile": "licenses/Qt/LICENSES/libpng-2.0.txt",
+  "Version": "1.6.58",
+  "Homepage": "http://www.libpng.org/pub/png/libpng.html",
+  "Copyright": "Copyright (c) 1995-2026 The PNG Reference Library Authors.\nCopyright (c) 2018-2026 Cosmin Truta\nCopyright (c) 1998-2002,2004,2006-2018 Glenn Randers-Pehrson"
+}

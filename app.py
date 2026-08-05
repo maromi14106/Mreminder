@@ -41,8 +41,19 @@ def run() -> None:
         app.setQuitOnLastWindowClosed(False)
         app.setStyleSheet(DARK_THEME)
 
+        from core.resource_paths import get_resource_path
+        from PySide6.QtGui import QIcon
+
+        icon_path = get_resource_path("assets/Mreminder.ico")
+        app_icon = QIcon(str(icon_path))
+        if app_icon.isNull():
+            logger.warning(f"Application icon not found or invalid: {icon_path}")
+        app.setWindowIcon(app_icon)
+
         # 起動情報の記録
         from core.app_paths import get_app_data_dir, get_database_path
+
+        import os
 
         cwd = Path.cwd()
         app_data_path = get_app_data_dir()
@@ -52,14 +63,18 @@ def run() -> None:
         logger.info(f"App Name: {APP_NAME}")
         logger.info(f"Version: {APP_VERSION}")
         logger.info(f"Date: {datetime.now().isoformat()}")
+        logger.info(f"PID: {os.getpid()}")
+        logger.info(f"Parent PID: {os.getppid()}")
         logger.info(f"sys.executable: {sys.executable}")
+        logger.info(f"sys.argv: {sys.argv}")
         logger.info(f"sys.frozen: {getattr(sys, 'frozen', False)}")
         logger.info(f"cwd: {cwd}")
         logger.info(f"app_data_path: {app_data_path}")
         logger.info(f"database_path: {db_path}")
         logger.info(f"Mode: {'Silent' if args.silent else 'Normal'}")
 
-        _run_app(app, args.silent, logger)
+        exit_code = _run_app(app, args.silent, logger, app_icon)
+        sys.exit(exit_code)
     except Exception as e:
         logger.error(f"Application crashed: {e}")
         logger.error(traceback.format_exc())
@@ -76,7 +91,7 @@ def run() -> None:
         sys.exit(1)
 
 
-def _run_app(app, silent_mode: bool, logger) -> None:
+def _run_app(app, silent_mode: bool, logger, app_icon) -> int:
     from core.single_instance import SingleInstance, SingleInstanceError
     from database.database import Database
     from database.migrations import Migration
@@ -100,7 +115,7 @@ def _run_app(app, silent_mode: bool, logger) -> None:
     except SingleInstanceError as e:
         logger.error(f"SingleInstanceError during initialization: {e}")
         QMessageBox.critical(None, "起動エラー", str(e))
-        return
+        return 1
 
     if not single_instance.is_primary:
         logger.info("Secondary instance detected. Notifying primary and exiting.")
@@ -109,9 +124,10 @@ def _run_app(app, silent_mode: bool, logger) -> None:
         except SingleInstanceError as e:
             logger.error(f"Failed to notify primary instance: {e}")
             QMessageBox.critical(None, "起動エラー", str(e))
+            return 1
         finally:
             single_instance.close()
-        return
+        return 0
 
     logger.info("Primary instance confirmed. Initializing resources...")
 
@@ -130,7 +146,7 @@ def _run_app(app, silent_mode: bool, logger) -> None:
         logger.error(f"Legacy database migration failed: {e}")
         QMessageBox.critical(None, "Database Migration Error", str(e))
         single_instance.close()
-        return
+        return 1
 
     logger.info("Initializing database...")
     db = Database()
@@ -150,45 +166,91 @@ def _run_app(app, silent_mode: bool, logger) -> None:
     single_instance.show_requested.connect(window.show_window)
 
     engine = NotificationEngine(task_service, sound_service)
+    engine.tasks_changed.connect(window.refresh_tasks)
+    window.schedule_changed.connect(engine.reschedule)
     engine.start()
 
-    tray_controller = TrayController()
+    tray_controller = TrayController(app_icon)
     tray_controller.show_requested.connect(window.show_window)
 
     def on_quick_add(minutes: int) -> None:
-        task_service.quick_add(minutes)
-        window.refresh_tasks()
+        try:
+            task_service.quick_add(minutes)
+            window.refresh_tasks()
+            engine.reschedule()
+        except Exception as e:
+            logger.error(f"Failed to quick add task: {e}")
 
     tray_controller.quick_add_requested.connect(on_quick_add)
 
     def on_quit() -> None:
-        logger.info("Application quitting...")
-        sound_service.stop()
-        window.allow_close()
-        db.close()
-        single_instance.close()
+        logger.info("1. Tray quit requested")
+        shutdown()
+        logger.info("10. app.quit called")
         app.quit()
 
     tray_controller.quit_requested.connect(on_quit)
+
+    _has_shutdown = False
+
+    def shutdown() -> None:
+        nonlocal _has_shutdown
+        if _has_shutdown:
+            return
+        _has_shutdown = True
+
+        logger.info("2. Shutdown started")
+
+        try:
+            engine.stop()
+            logger.info("3. NotificationEngine stopped")
+            logger.info("4. Notification popups closed")
+        except Exception as e:
+            logger.error(f"Error stopping engine: {e}")
+
+        try:
+            sound_service.stop()
+            logger.info("5. Sound stopped")
+        except Exception as e:
+            logger.error(f"Error stopping sound: {e}")
+
+        try:
+            tray_controller.close()
+            logger.info("6. Tray icon hidden")
+        except Exception as e:
+            logger.error(f"Error closing tray: {e}")
+
+        try:
+            window.allow_close()
+            window.close()
+            logger.info("7. Main window closed")
+        except Exception as e:
+            logger.error(f"Error closing window: {e}")
+
+        try:
+            single_instance.close()
+            logger.info("8. SingleInstance closed")
+        except Exception as e:
+            logger.error(f"Error closing single_instance: {e}")
+
+        try:
+            db.close()
+            logger.info("9. Database closed")
+        except Exception as e:
+            logger.error(f"Error closing database: {e}")
+
+    app.aboutToQuit.connect(shutdown)
 
     if not silent_mode:
         window.show()
 
     logger.info("Entering event loop.")
+    exit_code = 1
     try:
-        app.exec()
+        exit_code = app.exec()
+        logger.info(f"11. Event loop exited with code {exit_code}")
     finally:
-        # 異常終了時もリソースを閉じるためのセーフティネット
-        logger.info("Cleaning up resources...")
-        try:
-            sound_service.stop()
-        except Exception:
-            pass
-        try:
-            db.close()
-        except Exception:
-            pass
-        try:
-            single_instance.close()
-        except Exception:
-            pass
+        shutdown()
+        logger.info("12. Shutdown completed")
+
+    return exit_code

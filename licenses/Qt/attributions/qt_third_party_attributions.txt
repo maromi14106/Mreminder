@@ -1,0 +1,43 @@
+# Qt 6.11.1 Third-Party Software Attributions (Submodules & Addons)
+#
+# Automated parsing from official Qt qt_attribution.json files
+# Input Directory: tools/qt_official_attributions/
+# Qt Version: 6.11.1 (Git Tag: v6.11.1)
+# Generation Script: tools/generate_qt_attributions.py
+#
+
+Component: dr_libs
+ID: drlibs
+QDocModule: qtmultimedia
+QtUsage: Used in Qt Multimedia audio decoding.
+License: zlib License or Public Domain
+LicenseId: Zlib
+Version: 0.12.42
+Homepage: https://github.com/mackron/dr_libs
+Copyright:
+Copyright (C) David Reid
+===============================================================================
+
+Component: Signalsmith Stretch
+ID: signalsmith_stretch
+QDocModule: qtmultimedia
+QtUsage: Used in Qt Multimedia pitch stretching.
+License: MIT License
+LicenseId: BSD-3-Clause
+Version: 1.0.0
+Homepage: https://github.com/Signalsmith-Audio/stretch
+Copyright:
+Copyright (c) Signalsmith Audio
+===============================================================================
+
+Component: Two-Level Segregated Fit memory allocator (TLSF)
+ID: tlsf
+QDocModule: qtmultimedia
+QtUsage: Used in Qt Multimedia audio buffer management.
+License: BSD 3-Clause License
+LicenseId: BSD-3-Clause
+Version: 3.1
+Homepage: http://tlsf.baisoku.org/
+Copyright:
+Copyright (c) 2006-2016, Matthew Conte
+===============================================================================

@@ -1,0 +1,12 @@
+{
+  "Id": "signalsmith_stretch",
+  "Name": "Signalsmith Stretch",
+  "QDocModule": "qtmultimedia",
+  "QtUsage": "Used in Qt Multimedia pitch stretching.",
+  "License": "MIT License",
+  "LicenseId": "BSD-3-Clause",
+  "LicenseFile": "licenses/Qt/LICENSES/BSD-3-Clause.txt",
+  "Version": "1.0.0",
+  "Homepage": "https://github.com/Signalsmith-Audio/stretch",
+  "Copyright": "Copyright (c) Signalsmith Audio"
+}

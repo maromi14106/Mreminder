@@ -1,0 +1,200 @@
+{
+  "metadata": {
+    "title": "Official Qt & PySide6 Input Metadata Inventory",
+    "qt_version": "6.11.1",
+    "pyside_version": "6.11.1",
+    "lock_sha256": "78eb835bca32ad6a869001940bc0518a4f397f455d74f2781f1359d4ce9a6dc4",
+    "record_count": 21
+  },
+  "records": [
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/double-conversion.json",
+      "extracted_file_sha256": "15d7dd93cc6543d171b5229e6ec05d853f52dd767c81f4e25ce9de790bc696a5",
+      "size_bytes": 443,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/freetype.json",
+      "extracted_file_sha256": "a21871be7de5d396b6670cfe84a79e269c606e9993f322f061866e840ce785d9",
+      "size_bytes": 423,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/harfbuzz.json",
+      "extracted_file_sha256": "c8b61c39e3e08eda60c001aef82ae1ce35f776937865da02af00212d591f7d8c",
+      "size_bytes": 836,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/libpng.json",
+      "extracted_file_sha256": "6e6a9fee5b999e7f827a091c1df307fefe07f80a0fd5f7783ffcb5fe938ed382",
+      "size_bytes": 519,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/pcre2.json",
+      "extracted_file_sha256": "d0ecf2dbfc5f4600e5864807e0ff2e8024620fa3ae13ea7f2d65c5f396f703e0",
+      "size_bytes": 468,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/publicsuffix.json",
+      "extracted_file_sha256": "98d3803a31ab5a57e506b7ddd1c0906f10aa980321ed0292152314991f2b71d6",
+      "size_bytes": 422,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/ucd.json",
+      "extracted_file_sha256": "9afdab17d5db83c5f6b703200710bbf2fbd177e538b7dab4e60eb588464362fc",
+      "size_bytes": 492,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtbase/zlib.json",
+      "extracted_file_sha256": "748e5ccc5c422fc545f85da9f61dc0d3dd65c5384bcc306a08d095e9ea7a3dd1",
+      "size_bytes": 374,
+      "module": "qtbase",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtmultimedia/drlibs.json",
+      "extracted_file_sha256": "d10d9f0986013cb2c4fc7882d572e5c1192ce3d0ff292a20c01b97dc961c35bc",
+      "size_bytes": 366,
+      "module": "qtmultimedia",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtmultimedia/signalsmith_stretch.json",
+      "extracted_file_sha256": "91005bac25bae84887c9ea9453f71726f0ac528a25f9215651b3485931b037bf",
+      "size_bytes": 406,
+      "module": "qtmultimedia",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "tools/qt_official_attributions/qtmultimedia/tlsf.json",
+      "extracted_file_sha256": "9e80dd3eb6170eb32626c4deb9843fae7452667108a8a99b216af591de625ca8",
+      "size_bytes": 421,
+      "module": "qtmultimedia",
+      "metadata_type": "qt_attribution"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/BSD-3-Clause-Clear.txt",
+      "extracted_file_sha256": "1859ea6b41c45031b447ceb70f10a5e9aeda12f958708c52f44f18c7432de9e9",
+      "size_bytes": 1568,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/BSD-3-Clause.txt",
+      "extracted_file_sha256": "a9f11afc519a8db5c360d27c794b5863407eacb92958127b8c66a7c6914b5cbc",
+      "size_bytes": 1514,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/FTL.txt",
+      "extracted_file_sha256": "56b98430d0c6b6ed75cf2aa8b6685d52840c0c9546a24175dfd00f57ff57d73f",
+      "size_bytes": 2217,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/GPL-3.0-only.txt",
+      "extracted_file_sha256": "6e1890f3fe9daf70a8583e5433f97b22b1a95318151ffed5188bad0e6ad95d6b",
+      "size_bytes": 33022,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/HarfBuzz.txt",
+      "extracted_file_sha256": "0beb7575389425004eeb3e586fe0468f14fac7d26d8f370dd7ec3a6e55be647b",
+      "size_bytes": 1419,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/LGPL-3.0-only.txt",
+      "extracted_file_sha256": "c600ef7879545145e41da601acd5c217b2853f0c7835010a8dcf4e75bfb33fa5",
+      "size_bytes": 6218,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/libpng-2.0.txt",
+      "extracted_file_sha256": "8bb551c24ee689425ee9f6a9b60f334cb76e5cd845c7a0e5a2972ef3690bd32b",
+      "size_bytes": 1541,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/MPL-2.0.txt",
+      "extracted_file_sha256": "693d74f234dea8b3de0e4f4f94cd9179b020d90342eab5c4891a0e12414ce4df",
+      "size_bytes": 2459,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/Unicode-DFS-2016.txt",
+      "extracted_file_sha256": "76cec58bb9d99742122d19e0e412a3725c95a4e82470bd06c4b27153a6f9c00d",
+      "size_bytes": 3051,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    },
+    {
+      "source_archive": "qt-everywhere-src-6.11.1.tar.xz",
+      "source_archive_sha256": "252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03",
+      "source_relative_path": "licenses/Qt/LICENSES/Zlib.txt",
+      "extracted_file_sha256": "6f6cdeb54a829a1975e1aefb695670593af8302c94e011ecb1177f59d6d30a78",
+      "size_bytes": 881,
+      "module": "qtbase",
+      "metadata_type": "LICENSE"
+    }
+  ]
+}

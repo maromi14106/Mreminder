@@ -1,0 +1,100 @@
+{
+  "metadata": {
+    "title": "Microsoft Visual C++ Runtime DLL Provenance Records",
+    "description": "Provenance and hash verification for VC++ Runtime DLLs bundled in dist/Mreminder (Anonymized)",
+    "generated_by": "tools/generate_provenance.py",
+    "dll_count": 10
+  },
+  "runtime_dlls": [
+    {
+      "relative_path": "_internal/VCRUNTIME140.dll",
+      "version": "14.34.31938.0",
+      "source_package": "Python 3.12 Standard Distribution",
+      "source_relative_path": "VCRUNTIME140.dll",
+      "source_sha256": "a8f950b4357ec12cfccddc9094cca56a3d5244b95e09ea6e9a746489f2d58736",
+      "dist_sha256": "a8f950b4357ec12cfccddc9094cca56a3d5244b95e09ea6e9a746489f2d58736",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/VCRUNTIME140_1.dll",
+      "version": "14.34.31938.0",
+      "source_package": "Python 3.12 Standard Distribution",
+      "source_relative_path": "VCRUNTIME140_1.dll",
+      "source_sha256": "e4b533a94e02c574780e4b333fcf0889f65ed00d39e32c0fbbda2116f185873f",
+      "dist_sha256": "e4b533a94e02c574780e4b333fcf0889f65ed00d39e32c0fbbda2116f185873f",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/PySide6/MSVCP140.dll",
+      "version": "14.44.35211.0",
+      "source_package": "PySide6 Wheel Package",
+      "source_relative_path": "PySide6/MSVCP140.dll",
+      "source_sha256": "708dd7bbc7bd23bce9e93f7837a70c2dd7ad55cff43801e92c0f7fcd7dda47cd",
+      "dist_sha256": "708dd7bbc7bd23bce9e93f7837a70c2dd7ad55cff43801e92c0f7fcd7dda47cd",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/PySide6/MSVCP140_1.dll",
+      "version": "14.44.35211.0",
+      "source_package": "PySide6 Wheel Package",
+      "source_relative_path": "PySide6/MSVCP140_1.dll",
+      "source_sha256": "b2113956aa3fcb9decfe65be1ee7829f8e3ae0899633ae89fe04888ada201594",
+      "dist_sha256": "b2113956aa3fcb9decfe65be1ee7829f8e3ae0899633ae89fe04888ada201594",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/PySide6/MSVCP140_2.dll",
+      "version": "14.44.35211.0",
+      "source_package": "PySide6 Wheel Package",
+      "source_relative_path": "PySide6/MSVCP140_2.dll",
+      "source_sha256": "1b806b427ffb573deff8478cf6fe336465fe2c67e0919bb95f452b6f31d25736",
+      "dist_sha256": "1b806b427ffb573deff8478cf6fe336465fe2c67e0919bb95f452b6f31d25736",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/PySide6/VCRUNTIME140.dll",
+      "version": "14.44.35211.0",
+      "source_package": "PySide6 Wheel Package",
+      "source_relative_path": "PySide6/VCRUNTIME140.dll",
+      "source_sha256": "c6e841078cd352299a58925991e2552f7251b046253ba895b3ad50cd5cd32ec6",
+      "dist_sha256": "c6e841078cd352299a58925991e2552f7251b046253ba895b3ad50cd5cd32ec6",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/PySide6/VCRUNTIME140_1.dll",
+      "version": "14.44.35211.0",
+      "source_package": "PySide6 Wheel Package",
+      "source_relative_path": "PySide6/VCRUNTIME140_1.dll",
+      "source_sha256": "b322e382ea249b50009f14a9a71ad16729eb6e4b58a8d3b3be6ac66ea6342a22",
+      "dist_sha256": "b322e382ea249b50009f14a9a71ad16729eb6e4b58a8d3b3be6ac66ea6342a22",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/shiboken6/MSVCP140.dll",
+      "version": "14.44.35211.0",
+      "source_package": "shiboken6 Wheel Package",
+      "source_relative_path": "shiboken6/MSVCP140.dll",
+      "source_sha256": "005f2324c7ff79bbe9a44992b0708abb4c871bd24bcc7a34aca5eab4439c1f4a",
+      "dist_sha256": "005f2324c7ff79bbe9a44992b0708abb4c871bd24bcc7a34aca5eab4439c1f4a",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/shiboken6/VCRUNTIME140.dll",
+      "version": "14.44.35211.0",
+      "source_package": "shiboken6 Wheel Package",
+      "source_relative_path": "shiboken6/VCRUNTIME140.dll",
+      "source_sha256": "8d9c679c825c5fff298d66c41af30f35c289fc101868dfc9635547bada0daba6",
+      "dist_sha256": "8d9c679c825c5fff298d66c41af30f35c289fc101868dfc9635547bada0daba6",
+      "hashes_match": true
+    },
+    {
+      "relative_path": "_internal/shiboken6/VCRUNTIME140_1.dll",
+      "version": "14.44.35211.0",
+      "source_package": "shiboken6 Wheel Package",
+      "source_relative_path": "shiboken6/VCRUNTIME140_1.dll",
+      "source_sha256": "e4d7ea5f4f4ff6d0c208e693853617cdef0ad71cfe5dd5c3ae16c8a6b64c18ea",
+      "dist_sha256": "e4d7ea5f4f4ff6d0c208e693853617cdef0ad71cfe5dd5c3ae16c8a6b64c18ea",
+      "hashes_match": true
+    }
+  ]
+}

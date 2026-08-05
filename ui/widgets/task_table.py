@@ -10,14 +10,12 @@ from PySide6.QtWidgets import (
 
 from models.task import Task
 
-COLUMN_COUNT = 5
-COL_CHECK = 0
-COL_TITLE = 1
-COL_TIME = 2
-COL_REPEAT = 3
-COL_STATUS = 4
+COLUMN_COUNT = 4
+COL_TITLE = 0
+COL_TIME = 1
+COL_REPEAT = 2
+COL_STATUS = 3
 
-WIDTH_CHECK = 30
 WIDTH_TIME = 100
 WIDTH_REPEAT = 100
 WIDTH_STATUS = 80
@@ -31,16 +29,13 @@ class TaskTable(QTableWidget):
         super().__init__()
 
         self.setColumnCount(COLUMN_COUNT)
-        self.setHorizontalHeaderLabels(["✔", "タイトル", "時刻", "繰り返し", "状態"])
+        self.setHorizontalHeaderLabels(["タイトル", "時刻", "繰り返し", "状態"])
 
         self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
 
         header = self.horizontalHeader()
-        header.setSectionResizeMode(COL_CHECK, QHeaderView.ResizeMode.Fixed)
-        self.setColumnWidth(COL_CHECK, WIDTH_CHECK)
-
         header.setSectionResizeMode(COL_TITLE, QHeaderView.ResizeMode.Stretch)
 
         header.setSectionResizeMode(COL_TIME, QHeaderView.ResizeMode.Fixed)
@@ -70,10 +65,6 @@ class TaskTable(QTableWidget):
         row = self.rowCount()
         self.insertRow(row)
 
-        check_item = QTableWidgetItem("✔" if task.enabled else "")
-        check_item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setItem(row, COL_CHECK, check_item)
-
         self.setItem(row, COL_TITLE, QTableWidgetItem(task.title))
         self.setItem(row, COL_TIME, QTableWidgetItem(task.remind_at))
         self.setItem(row, COL_REPEAT, QTableWidgetItem(task.repeat_type))
@@ -92,7 +83,8 @@ class TaskTable(QTableWidget):
         row = self.currentRow()
         if row < 0:
             return None
-        return self.item(row, COL_TITLE).data(Qt.ItemDataRole.UserRole)
+        item = self.item(row, COL_TITLE)
+        return item.data(Qt.ItemDataRole.UserRole) if item else None
 
     def selected_task_id(self) -> int | None:
         """Get the ID of the currently selected task."""

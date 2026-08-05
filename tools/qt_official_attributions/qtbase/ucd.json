@@ -1,0 +1,12 @@
+{
+  "Id": "ucd",
+  "Name": "Unicode Character Database (UCD)",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt Core character classification and normalization (QChar).",
+  "License": "Unicode License Agreement - Data Files and Software (2016)",
+  "LicenseId": "Unicode-DFS-2016",
+  "LicenseFile": "licenses/Qt/LICENSES/Unicode-DFS-2016.txt",
+  "Version": "15.1.0",
+  "Homepage": "https://www.unicode.org/ucd/",
+  "Copyright": "Copyright (c) 1991-2026 Unicode, Inc. All rights reserved."
+}

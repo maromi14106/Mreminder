@@ -1,0 +1,99 @@
+{
+  "metadata": {
+    "title": "Qt License Text Byte-Level Comparison Report",
+    "comparison_criterion": "Raw Byte SHA-256 Match",
+    "target_count": 10
+  },
+  "comparison_results": [
+    {
+      "filename": "FTL.txt",
+      "relative_path": "licenses/Qt/LICENSES/FTL.txt",
+      "size_bytes": 2217,
+      "raw_byte_sha256": "56b98430d0c6b6ed75cf2aa8b6685d52840c0c9546a24175dfd00f57ff57d73f",
+      "normalized_text_sha256": "21e7e0385d783d762b541c6e65864e406eb5e40a55b7594d5e1a2ebc91d8861a",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "MPL-2.0.txt",
+      "relative_path": "licenses/Qt/LICENSES/MPL-2.0.txt",
+      "size_bytes": 2459,
+      "raw_byte_sha256": "693d74f234dea8b3de0e4f4f94cd9179b020d90342eab5c4891a0e12414ce4df",
+      "normalized_text_sha256": "9e92c05342a14ef3aa630a9d844ab143ea52936b1cce89b6af4824feddae087e",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "BSD-3-Clause-Clear.txt",
+      "relative_path": "licenses/Qt/LICENSES/BSD-3-Clause-Clear.txt",
+      "size_bytes": 1568,
+      "raw_byte_sha256": "1859ea6b41c45031b447ceb70f10a5e9aeda12f958708c52f44f18c7432de9e9",
+      "normalized_text_sha256": "450a8bed2408ee5e215e5deead4962b0363828e6e17c35f00c20161548dba064",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "BSD-3-Clause.txt",
+      "relative_path": "licenses/Qt/LICENSES/BSD-3-Clause.txt",
+      "size_bytes": 1514,
+      "raw_byte_sha256": "a9f11afc519a8db5c360d27c794b5863407eacb92958127b8c66a7c6914b5cbc",
+      "normalized_text_sha256": "a839682c90e17f11f3ef2467f59c3e8b97d25b4b4288521f069b4e3059dd34a6",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "libpng-2.0.txt",
+      "relative_path": "licenses/Qt/LICENSES/libpng-2.0.txt",
+      "size_bytes": 1541,
+      "raw_byte_sha256": "8bb551c24ee689425ee9f6a9b60f334cb76e5cd845c7a0e5a2972ef3690bd32b",
+      "normalized_text_sha256": "886942a83b41d4633354f76f6668f4ffa2711daa390636a7dc443ed14807cce1",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "Unicode-DFS-2016.txt",
+      "relative_path": "licenses/Qt/LICENSES/Unicode-DFS-2016.txt",
+      "size_bytes": 3051,
+      "raw_byte_sha256": "76cec58bb9d99742122d19e0e412a3725c95a4e82470bd06c4b27153a6f9c00d",
+      "normalized_text_sha256": "01a56c6d714bd75137ec52a6e2f179b9e8179721b7435c91197f80c93e553243",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "GPL-3.0-only.txt",
+      "relative_path": "licenses/Qt/LICENSES/GPL-3.0-only.txt",
+      "size_bytes": 33022,
+      "raw_byte_sha256": "6e1890f3fe9daf70a8583e5433f97b22b1a95318151ffed5188bad0e6ad95d6b",
+      "normalized_text_sha256": "c0a1fc42a8763f5bcd0c9b27acbc336e9e6b58ad7a71886d8d676631723a4bea",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "LGPL-3.0-only.txt",
+      "relative_path": "licenses/Qt/LICENSES/LGPL-3.0-only.txt",
+      "size_bytes": 6218,
+      "raw_byte_sha256": "c600ef7879545145e41da601acd5c217b2853f0c7835010a8dcf4e75bfb33fa5",
+      "normalized_text_sha256": "abe2258955995a035e21a14b287a7a1a5d4afa86b9352d1f85bbec518fe91e24",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "HarfBuzz.txt",
+      "relative_path": "licenses/Qt/LICENSES/HarfBuzz.txt",
+      "size_bytes": 1419,
+      "raw_byte_sha256": "0beb7575389425004eeb3e586fe0468f14fac7d26d8f370dd7ec3a6e55be647b",
+      "normalized_text_sha256": "a1b14016713e5b64d2ca428d7140ae4eda43e7678fb5c118ef70fffa2c997f69",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    },
+    {
+      "filename": "Zlib.txt",
+      "relative_path": "licenses/Qt/LICENSES/Zlib.txt",
+      "size_bytes": 881,
+      "raw_byte_sha256": "6f6cdeb54a829a1975e1aefb695670593af8302c94e011ecb1177f59d6d30a78",
+      "normalized_text_sha256": "b6addeeb0d71576c529e21c1c87059a2916e570a165a527ec31dc6025e9c7f7e",
+      "raw_byte_match": true,
+      "status": "PASS (Exact Raw Byte Match)"
+    }
+  ]
+}

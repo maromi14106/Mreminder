@@ -42,7 +42,7 @@ class SingleInstance(QObject):
                 dir_hash = hashlib.sha256(
                     str(app_data_dir).encode("utf-8")
                 ).hexdigest()[:16]
-                self._server_name = f"mreminder_ipc_{dir_hash}"
+                self._server_name = f"Local\\mreminder_ipc_{dir_hash}"
 
         self._is_primary = False
         self._server: QLocalServer | None = None
@@ -57,30 +57,46 @@ class SingleInstance(QObject):
 
     def _check_and_start(self) -> None:
         """Check if another instance is running, otherwise start the local server."""
+        from core.logger import get_logger
+
+        logger = get_logger()
+
         self._lock_file = QLockFile(str(self._lock_path))
         self._lock_file.setStaleLockTime(0)
+
+        logger.info(f"lock_path: {self._lock_path}")
+        logger.info(f"server_name: {self._server_name}")
 
         if self._lock_file.tryLock(0):
             # We got the lock, we are the primary instance
             self._is_primary = True
+            logger.info("QLockFile取得成功")
+            logger.info("primary判定: True")
 
             self._server = QLocalServer()
-            self._server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+            self._server.setSocketOptions(QLocalServer.SocketOption.NoOptions)
 
             if not self._server.listen(self._server_name):
                 # Try to remove stale server socket if it exists and try again
                 QLocalServer.removeServer(self._server_name)
+                self._server = QLocalServer()
+                self._server.setSocketOptions(QLocalServer.SocketOption.NoOptions)
                 if not self._server.listen(self._server_name):
-                    self._lock_file.unlock()
                     error_msg = self._server.errorString()
-                    raise SingleInstanceError(
-                        f"Failed to listen on QLocalServer: {error_msg}"
-                    )
+                    logger.error(f"QLocalServer listen失敗: {error_msg}")
+                    self._server = None
+                    if self._lock_file and self._lock_file.isLocked():
+                        self._lock_file.unlock()
+                    self._is_primary = False
+                    raise SingleInstanceError(f"QLocalServer listen失敗: {error_msg}")
+            logger.info("QLocalServer listen成功")
 
             self._server.newConnection.connect(self._handle_new_connection)
         else:
             # We failed to get the lock, we are a secondary instance
             self._is_primary = False
+            logger.info("QLockFile取得失敗")
+            logger.info("secondary判定: True")
 
     def notify_primary(self, silent: bool = False) -> None:
         """Send a message to the primary instance.
@@ -88,6 +104,10 @@ class SingleInstance(QObject):
         Retries connection for up to 2 seconds.
         Raises SingleInstanceError on failure.
         """
+        from core.logger import get_logger
+
+        logger = get_logger()
+
         if self.is_primary:
             return
 
@@ -103,6 +123,7 @@ class SingleInstance(QObject):
                 bytes_written = socket.write(message.encode("utf-8"))
                 if bytes_written < 0:
                     error_msg = socket.errorString()
+                    logger.error(f"{message}送信失敗 (write error): {error_msg}")
                     raise SingleInstanceError(
                         f"Failed to write to primary instance (Server: {self._server_name}, Message: '{message}', Attempt: {attempt}): {error_msg}"
                     )
@@ -111,21 +132,24 @@ class SingleInstance(QObject):
                 if not socket.waitForBytesWritten(500):
                     if socket.bytesToWrite() > 0:
                         error_msg = socket.errorString()
+                        logger.error(
+                            f"{message}送信失敗 (waitForBytesWritten): {error_msg}"
+                        )
                         raise SingleInstanceError(
                             f"Failed to write to primary instance (Server: {self._server_name}, Message: '{message}', Attempt: {attempt}): waitForBytesWritten failed and bytesToWrite > 0: {error_msg}"
                         )
 
                 socket.disconnectFromServer()
                 socket.waitForDisconnected(500)
+                logger.info(f"{message}送信成功")
                 return
 
             # Connection failed, wait and retry
             time.sleep(retry_interval_ms / 1000.0)
 
         # Total timeout
-        raise SingleInstanceError(
-            f"Failed to connect to primary instance after {max_retries} attempts (Server: {self._server_name}, Message: '{message}')"
-        )
+        logger.error(f"{message}送信失敗 (timeout)")
+        raise SingleInstanceError(f"{message}送信失敗 (timeout)")
 
     def _handle_new_connection(self) -> None:
         """Handle incoming connections from secondary instances."""

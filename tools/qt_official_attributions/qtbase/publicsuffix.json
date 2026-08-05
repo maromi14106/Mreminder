@@ -1,0 +1,12 @@
+{
+  "Id": "publicsuffix",
+  "Name": "Public Suffix List",
+  "QDocModule": "qtbase",
+  "QtUsage": "Used in Qt Network domain matching.",
+  "License": "Mozilla Public License 2.0",
+  "LicenseId": "MPL-2.0",
+  "LicenseFile": "licenses/Qt/LICENSES/MPL-2.0.txt",
+  "Version": "2026-01-16_13-11-47_UTC",
+  "Homepage": "https://publicsuffix.org/",
+  "Copyright": "Copyright (c) Mozilla Foundation and individual contributors."
+}

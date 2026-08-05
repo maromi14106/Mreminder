@@ -1,0 +1,12 @@
+{
+  "Id": "drlibs",
+  "Name": "dr_libs",
+  "QDocModule": "qtmultimedia",
+  "QtUsage": "Used in Qt Multimedia audio decoding.",
+  "License": "zlib License or Public Domain",
+  "LicenseId": "Zlib",
+  "LicenseFile": "licenses/Qt/LICENSES/Zlib.txt",
+  "Version": "0.12.42",
+  "Homepage": "https://github.com/mackron/dr_libs",
+  "Copyright": "Copyright (C) David Reid"
+}

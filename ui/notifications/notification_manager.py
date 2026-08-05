@@ -21,14 +21,26 @@ class NotificationManager(QObject):
         self._margin_bottom = 20
         self._spacing = 10
 
+    def close_all(self) -> None:
+        """Close all popups and clear the list. Safe to call multiple times."""
+        for popup in list(self._popups):
+            popup.close()
+            popup.deleteLater()
+        self._popups.clear()
+
+    def is_showing(self, task_id: int | None) -> bool:
+        """Return True if a notification popup for the task_id is currently showing."""
+        if task_id is None:
+            return False
+        return any(popup.task.id == task_id for popup in self._popups)
+
     def show_task(self, task: Task) -> bool:
         """
         Show a notification for the given task.
         Returns False if the task is already being shown.
         """
-        for popup in self._popups:
-            if popup.task.id == task.id:
-                return False
+        if self.is_showing(task.id):
+            return False
 
         popup = NotificationPopup(task)
         popup.completed.connect(self._on_popup_completed)
@@ -38,6 +50,7 @@ class NotificationManager(QObject):
         self._recalculate_positions()
 
         popup.show()
+        popup.raise_()
         return True
 
     def _on_popup_completed(self, task: Task) -> None:

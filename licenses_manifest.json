@@ -1,0 +1,157 @@
+{
+  "metadata": {
+    "title": "Mreminder Third-Party Licenses Manifest",
+    "description": "Comprehensive 1-to-1 manifest of all third-party license text files and attributions under licenses/",
+    "generated_by": "tools/generate_licenses_manifest.py",
+    "file_count": 21
+  },
+  "licenses": [
+    {
+      "path": "licenses/GNU/GPL-3.0-only.txt",
+      "component": "Gpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://www.gnu.org/licenses/gpl-3.0.txt (Verification: Direct SHA-256)",
+      "sha256": "6e1890f3fe9daf70a8583e5433f97b22b1a95318151ffed5188bad0e6ad95d6b"
+    },
+    {
+      "path": "licenses/GNU/LGPL-3.0-only.txt",
+      "component": "Lgpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://www.gnu.org/licenses/lgpl-3.0.txt (Verification: Direct SHA-256)",
+      "sha256": "c600ef7879545145e41da601acd5c217b2853f0c7835010a8dcf4e75bfb33fa5"
+    },
+    {
+      "path": "licenses/OpenSSL/LICENSE.txt",
+      "component": "License",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://www.openssl.org/source/old/3.0/openssl-3.0.11.tar.gz (SHA256: ae64ca1dbebe3d024e3c8ee94e109d854496fea64703aef4c76be7d7671752b0)",
+      "sha256": "c8b140ce7ce1cdb8819112cf143fcb59a2424069f5842c7eead6985ea803fb9c"
+    },
+    {
+      "path": "licenses/PyInstaller/COPYING.txt",
+      "component": "Copying",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://github.com/pyinstaller/pyinstaller/archive/refs/tags/v6.21.0.tar.gz (SHA256: 045239fb8c5d9bf6c1ec91be9117621c172d1f93f6c8d76e48abdb6727eeef14)",
+      "sha256": "dcf75fdb959db1e3b41c0f8505069d2ece781b5ec6b3d0a4d30975cfc6580245"
+    },
+    {
+      "path": "licenses/PySide6/LICENSES/GPL-3.0-only.txt",
+      "component": "Gpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/pyside-setup-everywhere-src-6.11.1.tar.xz (SHA256: 6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2)",
+      "sha256": "6e1890f3fe9daf70a8583e5433f97b22b1a95318151ffed5188bad0e6ad95d6b"
+    },
+    {
+      "path": "licenses/PySide6/LICENSES/LGPL-3.0-only.txt",
+      "component": "Lgpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/pyside-setup-everywhere-src-6.11.1.tar.xz (SHA256: 6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2)",
+      "sha256": "c600ef7879545145e41da601acd5c217b2853f0c7835010a8dcf4e75bfb33fa5"
+    },
+    {
+      "path": "licenses/Python/LICENSE.txt",
+      "component": "License",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://www.python.org/ftp/python/3.12.0/Python-3.12.0.tgz (SHA256: 795f2575f0a0e98038b3014e7a8e52db9a35e07a67ee1c5cf15ee1eb8e860959)",
+      "sha256": "e502c6b880ff58d614901495a9009c136539cd0b1e2a2abb8fc00b934c203419"
+    },
+    {
+      "path": "licenses/Qt/attributions/qt_third_party_attributions.txt",
+      "component": "Qt 6.11.1 Plugins & Submodules Attributions",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "5a8489d3905db4d62130178e405602c5f412573ceb6ea0dc0aa6d135e241104f"
+    },
+    {
+      "path": "licenses/Qt/attributions/qtbase.pro.ast",
+      "component": "Qt 6.11.1 qtbase Module Attributions",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "58d14bdd926262d034b9074d9c5fe16b6935ecf5d7fdf202de6f249818fd6334"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/BSD-3-Clause-Clear.txt",
+      "component": "Bsd 3 Clause Clear",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "1859ea6b41c45031b447ceb70f10a5e9aeda12f958708c52f44f18c7432de9e9"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/BSD-3-Clause.txt",
+      "component": "Bsd 3 Clause",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "a9f11afc519a8db5c360d27c794b5863407eacb92958127b8c66a7c6914b5cbc"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/FTL.txt",
+      "component": "Ftl",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "56b98430d0c6b6ed75cf2aa8b6685d52840c0c9546a24175dfd00f57ff57d73f"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/GPL-3.0-only.txt",
+      "component": "Gpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://download.qt.io/official_releases/qt/6.11/6.11.1/single/qt-everywhere-src-6.11.1.tar.xz (SHA256: 252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03)",
+      "sha256": "6e1890f3fe9daf70a8583e5433f97b22b1a95318151ffed5188bad0e6ad95d6b"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/HarfBuzz.txt",
+      "component": "Harfbuzz",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "0beb7575389425004eeb3e586fe0468f14fac7d26d8f370dd7ec3a6e55be647b"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/LGPL-3.0-only.txt",
+      "component": "Lgpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://download.qt.io/official_releases/qt/6.11/6.11.1/single/qt-everywhere-src-6.11.1.tar.xz (SHA256: 252acef8c5ae68074d91cadba2ee4a83465051bbb970dd26e8f0daa0f3904e03)",
+      "sha256": "c600ef7879545145e41da601acd5c217b2853f0c7835010a8dcf4e75bfb33fa5"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/libpng-2.0.txt",
+      "component": "Libpng 2.0",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "8bb551c24ee689425ee9f6a9b60f334cb76e5cd845c7a0e5a2972ef3690bd32b"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/MPL-2.0.txt",
+      "component": "Mpl 2.0",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "693d74f234dea8b3de0e4f4f94cd9179b020d90342eab5c4891a0e12414ce4df"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/Unicode-DFS-2016.txt",
+      "component": "Unicode Dfs 2016",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "76cec58bb9d99742122d19e0e412a3725c95a4e82470bd06c4b27153a6f9c00d"
+    },
+    {
+      "path": "licenses/Qt/LICENSES/Zlib.txt",
+      "component": "Zlib",
+      "version": "6.11.1",
+      "source": "Official Input Source: https://code.qt.io/cgit/qt/qtbase.git/ (Tag: v6.11.1, Target Version: 6.11.1, Verification: Direct SHA-256)",
+      "sha256": "6f6cdeb54a829a1975e1aefb695670593af8302c94e011ecb1177f59d6d30a78"
+    },
+    {
+      "path": "licenses/shiboken6/LICENSES/GPL-3.0-only.txt",
+      "component": "Gpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/pyside-setup-everywhere-src-6.11.1.tar.xz (SHA256: 6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2)",
+      "sha256": "6e1890f3fe9daf70a8583e5433f97b22b1a95318151ffed5188bad0e6ad95d6b"
+    },
+    {
+      "path": "licenses/shiboken6/LICENSES/LGPL-3.0-only.txt",
+      "component": "Lgpl 3.0 Only",
+      "version": "6.11.1",
+      "source": "Official Distribution Package: https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/pyside-setup-everywhere-src-6.11.1.tar.xz (SHA256: 6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2)",
+      "sha256": "c600ef7879545145e41da601acd5c217b2853f0c7835010a8dcf4e75bfb33fa5"
+    }
+  ]
+}

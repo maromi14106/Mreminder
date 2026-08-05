@@ -78,10 +78,10 @@ def test_single_instance_second_launch(mock_server_and_socket_and_lock):
     mock_server_cls.removeServer.assert_not_called()
 
 
-def test_single_instance_listen_fails_removes_socket_and_unlocks(
+def test_single_instance_listen_fails_raises_error_and_unlocks(
     mock_server_and_socket_and_lock,
 ):
-    """Test that if listen fails twice, lock is released and error raised."""
+    """Test that if listen fails twice, lock is released and SingleInstanceError is raised."""
     (
         mock_server_cls,
         mock_socket_cls,
@@ -92,9 +92,10 @@ def test_single_instance_listen_fails_removes_socket_and_unlocks(
     ) = mock_server_and_socket_and_lock
 
     mock_lock.tryLock.return_value = True
+    mock_lock.isLocked.return_value = True
     mock_server.listen.side_effect = [False, False]
 
-    with pytest.raises(SingleInstanceError):
+    with pytest.raises(SingleInstanceError, match="QLocalServer listen失敗"):
         SingleInstance(server_name="test_server")
 
     mock_server_cls.removeServer.assert_called_once_with("test_server")
@@ -276,10 +277,8 @@ def test_single_instance_notify_primary_total_fail_raises(
 
     mock_socket.waitForConnected.return_value = False
 
-    with pytest.raises(
-        SingleInstanceError, match="Failed to connect to primary instance"
-    ):
-        instance.notify_primary(silent=False)
+    with pytest.raises(SingleInstanceError, match="送信失敗 \\(timeout\\)"):
+        instance.notify_primary()
 
     assert mock_socket.waitForConnected.call_count == 10
     assert mock_sleep.call_count == 10

@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+set PYTHONPATH=.
 
 echo =========================================
 echo 1. Running Tests and Linters...

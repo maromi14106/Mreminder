@@ -1,0 +1,370 @@
+{
+  "metadata": {
+    "generated_at": "2026-08-04T16:30:06.271646+00:00",
+    "git_commit": "c3e2b3cfe1484e6e125ac21317c3688dac7a8d4c",
+    "python_executable": "python.exe",
+    "python_version": "3.12.0",
+    "pyinstaller_version": "6.21.0",
+    "spec_sha256": "6569df4e65aca96297d7e2ba58dd65a514efdefe09bd8230524a2d5aeec6b0e4",
+    "file_count": 51
+  },
+  "files": [
+    {
+      "relative_path": "Mreminder.exe",
+      "size_bytes": 1895788,
+      "sha256": "6a0c53ff8e1c99c61f74c92c0ce8cdb9f863d3f49b00307921d4fe37bb838d57",
+      "version": "1.0.0.0",
+      "component": "Mreminder Main Executable (PyInstaller Bootloader)"
+    },
+    {
+      "relative_path": "_internal/PySide6/MSVCP140.dll",
+      "size_bytes": 549176,
+      "sha256": "708dd7bbc7bd23bce9e93f7837a70c2dd7ad55cff43801e92c0f7fcd7dda47cd",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/PySide6/MSVCP140_1.dll",
+      "size_bytes": 27448,
+      "sha256": "b2113956aa3fcb9decfe65be1ee7829f8e3ae0899633ae89fe04888ada201594",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/PySide6/MSVCP140_2.dll",
+      "size_bytes": 271672,
+      "sha256": "1b806b427ffb573deff8478cf6fe336465fe2c67e0919bb95f452b6f31d25736",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6Core.dll",
+      "size_bytes": 10480440,
+      "sha256": "65fe6224b6c47a15b058738031d31dce9928c4d7a58e1b8db6434f6f5cddd702",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Core Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6Gui.dll",
+      "size_bytes": 9589560,
+      "sha256": "cd071161ad325ff2de92b0e33d71334ef20712544796949623ce92dfb3957e90",
+      "version": "6.11.1.0",
+      "component": "Qt 6 GUI Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6Multimedia.dll",
+      "size_bytes": 1283896,
+      "sha256": "dc32f2cbb90e42d4daa3215f24fb42f5396911379d7f10e89df8cf14a765760a",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Multimedia Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6Network.dll",
+      "size_bytes": 1771320,
+      "sha256": "dfd0dd852274a5fe9b3c7d2dd9fffe7e2117d28c10fc862174d6675d42395177",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Network Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6OpenGL.dll",
+      "size_bytes": 1977656,
+      "sha256": "b31d20dc5ab28731d43ac5312c46c8fe1c39ea3e9614c46e6419b4debc87c1eb",
+      "version": "6.11.1.0",
+      "component": "Qt 6 OpenGL Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6Svg.dll",
+      "size_bytes": 642360,
+      "sha256": "a7352e8062d02e2108e37db4050fb3315d3c03c7d36acdc24b98b9a6c129c1de",
+      "version": "6.11.1.0",
+      "component": "Qt 6 SVG Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/Qt6Widgets.dll",
+      "size_bytes": 6594360,
+      "sha256": "5a9f37dedd3dc5bcc1a4bb8ea919c49fc62df751a1450accc34379eb6710eab6",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Widgets Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/QtCore.pyd",
+      "size_bytes": 3330360,
+      "sha256": "be52341a5df1f76ecca2fb1e94eb429dfa46f0b659ed6536f25119b565b21ea8",
+      "version": "-",
+      "component": "PySide6 Qt C++ Extension Module"
+    },
+    {
+      "relative_path": "_internal/PySide6/QtGui.pyd",
+      "size_bytes": 3896632,
+      "sha256": "f0549716b10a8b4fbd5c6c041f36af215223809f919f4c4722d44cc199d5c593",
+      "version": "-",
+      "component": "PySide6 Qt C++ Extension Module"
+    },
+    {
+      "relative_path": "_internal/PySide6/QtMultimedia.pyd",
+      "size_bytes": 571704,
+      "sha256": "1be5cdd4670b8dfb2ed86ffee7c4bd252677951698e175ac7aa2f61d444f69b4",
+      "version": "-",
+      "component": "PySide6 Qt C++ Extension Module"
+    },
+    {
+      "relative_path": "_internal/PySide6/QtNetwork.pyd",
+      "size_bytes": 1007416,
+      "sha256": "3953a86c9545ad8fa1cf1dec27085dd357838464cd6e2131c9963caad6234b67",
+      "version": "-",
+      "component": "PySide6 Qt C++ Extension Module"
+    },
+    {
+      "relative_path": "_internal/PySide6/QtWidgets.pyd",
+      "size_bytes": 4856120,
+      "sha256": "85cb6c2181b4b09887a7d8507dd950844d1b8f74a9c4002c7b71169f75bf6fda",
+      "version": "-",
+      "component": "PySide6 Qt C++ Extension Module"
+    },
+    {
+      "relative_path": "_internal/PySide6/VCRUNTIME140.dll",
+      "size_bytes": 116024,
+      "sha256": "c6e841078cd352299a58925991e2552f7251b046253ba895b3ad50cd5cd32ec6",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/PySide6/VCRUNTIME140_1.dll",
+      "size_bytes": 41272,
+      "sha256": "b322e382ea249b50009f14a9a71ad16729eb6e4b58a8d3b3be6ac66ea6342a22",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/PySide6/plugins/iconengines/qsvgicon.dll",
+      "size_bytes": 72504,
+      "sha256": "dd60826f1959faa7ea137e00959717450da9f2e0c151054daeff1e9d1226fab2",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Plugin"
+    },
+    {
+      "relative_path": "_internal/PySide6/plugins/imageformats/qico.dll",
+      "size_bytes": 45880,
+      "sha256": "f81378dd51392ff0d3ae094d5e59dfc4fa664a0ef4d756d6ed40584f90af2758",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Plugin"
+    },
+    {
+      "relative_path": "_internal/PySide6/plugins/imageformats/qsvg.dll",
+      "size_bytes": 39224,
+      "sha256": "d4100055c3a4d6c1bca5e303e3d2049bde54d4e916442ee0a3e9b4dfa7d416fc",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Plugin"
+    },
+    {
+      "relative_path": "_internal/PySide6/plugins/multimedia/windowsmediaplugin.dll",
+      "size_bytes": 290616,
+      "sha256": "47b127205e89618a78962bd94596e568cc9b0f98ed6dee81c21aac35b7b5ea71",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Plugin"
+    },
+    {
+      "relative_path": "_internal/PySide6/plugins/platforms/qwindows.dll",
+      "size_bytes": 1006904,
+      "sha256": "54d736de022f707e9f7f555e4c9f9e993253cd5b0ee2364e6a9458c180828c42",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Plugin"
+    },
+    {
+      "relative_path": "_internal/PySide6/plugins/styles/qmodernwindowsstyle.dll",
+      "size_bytes": 230712,
+      "sha256": "9af96b09ebaf7ff13e22c70bf69b9c3f226f069375d1a9f9efd63e944e43f5fb",
+      "version": "6.11.1.0",
+      "component": "Qt 6 Plugin"
+    },
+    {
+      "relative_path": "_internal/PySide6/pyside6.abi3.dll",
+      "size_bytes": 248632,
+      "sha256": "d4072be872b31f3748de5e6c28cb2976dafbf063d3ccfa38e5dabda29babcdaf",
+      "version": "-",
+      "component": "PySide6 C++ Core Binding Library"
+    },
+    {
+      "relative_path": "_internal/PySide6/translations/qt_ja.qm",
+      "size_bytes": 84,
+      "sha256": "0f5fe50452947d1ee9755249d860354bff6977279b4c496a5bc77e5b89dd745e",
+      "version": "-",
+      "component": "Qt 6 Translation Resource"
+    },
+    {
+      "relative_path": "_internal/PySide6/translations/qtbase_ja.qm",
+      "size_bytes": 129913,
+      "sha256": "2b9581c69b975f59be505b127cd3c19d403ef3d12e0e8386fb97238223e9c1df",
+      "version": "-",
+      "component": "Qt 6 Translation Resource"
+    },
+    {
+      "relative_path": "_internal/VCRUNTIME140.dll",
+      "size_bytes": 109392,
+      "sha256": "a8f950b4357ec12cfccddc9094cca56a3d5244b95e09ea6e9a746489f2d58736",
+      "version": "14.34.31938.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/VCRUNTIME140_1.dll",
+      "size_bytes": 49520,
+      "sha256": "e4b533a94e02c574780e4b333fcf0889f65ed00d39e32c0fbbda2116f185873f",
+      "version": "14.34.31938.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/_bz2.pyd",
+      "size_bytes": 84760,
+      "sha256": "02d772c03704fe243c8de2672c210a5804d075c1f75e738d6130a173d08dfcde",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_decimal.pyd",
+      "size_bytes": 253208,
+      "sha256": "a28c543976aa4b6d37da6f94a280d72124b429f458d0d57b7dbcf71b4bea8f73",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_hashlib.pyd",
+      "size_bytes": 64792,
+      "sha256": "e47e76d70d508b62924fe480f30e615b12fdd7745c0aac68a2cddabd07b692ae",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_lzma.pyd",
+      "size_bytes": 159512,
+      "sha256": "34130d8abe27586ee315262d69af4e27429b7eab1f3131ea375c2bb62cf094be",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_queue.pyd",
+      "size_bytes": 32536,
+      "sha256": "2ad02d49691a629f038f48fcdee46a07c4fcc2cb0620086e7b09ac11915ae6b7",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_socket.pyd",
+      "size_bytes": 83224,
+      "sha256": "b38e66e6ee413e5955ef03d619cadd40fca8be035b43093d2342b6f3739e883e",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_sqlite3.pyd",
+      "size_bytes": 124696,
+      "sha256": "ff25bdbeef34d2aa420a79d3666c2660e7e3e96259d1f450f1af5268553380ec",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/_ssl.pyd",
+      "size_bytes": 177432,
+      "sha256": "a4ce52a9e0daddbbe7a539d1a7eda787494f2173ddcc92a3faf43b7cf597452b",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/assets/Mreminder.ico",
+      "size_bytes": 110096,
+      "sha256": "fb58052b0ddd774aa7324a7c209f2d97f842035d34aaedef4e0ad01e95e6e09a",
+      "version": "-",
+      "component": "Application Resource Asset"
+    },
+    {
+      "relative_path": "_internal/base_library.zip",
+      "size_bytes": 1329520,
+      "sha256": "359ef5b1ba5ece1867f6be6dee4a10984d915ffc18dcc83c9b3a486d4e101436",
+      "version": "-",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/libcrypto-3.dll",
+      "size_bytes": 5162776,
+      "sha256": "2a234b5aa20c3faecf725bbb54fb33f3d94543f78fa7045408e905593e49960a",
+      "version": "3.0.11.0",
+      "component": "OpenSSL Cryptographic Library"
+    },
+    {
+      "relative_path": "_internal/libssl-3.dll",
+      "size_bytes": 790296,
+      "sha256": "41ad1a04ca27a7959579e87fbbda87c93099616a64a0e66260c983381c5570d1",
+      "version": "3.0.11.0",
+      "component": "OpenSSL Cryptographic Library"
+    },
+    {
+      "relative_path": "_internal/python3.dll",
+      "size_bytes": 68376,
+      "sha256": "1e9224ba7190b6301ef47befa8e383d0c55700255d04a36f7dac88ea9573f2fb",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/python312.dll",
+      "size_bytes": 6972184,
+      "sha256": "e7890e38256f04ee0b55ac5276bbf3ac61392c3a3ce150bb5497b709803e17ce",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/select.pyd",
+      "size_bytes": 31000,
+      "sha256": "bc71fbdfd1441d62dd86d33ff41b35dc3cc34875f625d885c58c8dc000064dab",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    },
+    {
+      "relative_path": "_internal/shiboken6/MSVCP140.dll",
+      "size_bytes": 549176,
+      "sha256": "005f2324c7ff79bbe9a44992b0708abb4c871bd24bcc7a34aca5eab4439c1f4a",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/shiboken6/Shiboken.pyd",
+      "size_bytes": 33080,
+      "sha256": "0e2c5318c5ac60a016a12230bbb1f6a9d990c45cbf4a7c4af24aefb5ab7dc40a",
+      "version": "-",
+      "component": "shiboken6 C++ Binding Module"
+    },
+    {
+      "relative_path": "_internal/shiboken6/VCRUNTIME140.dll",
+      "size_bytes": 116024,
+      "sha256": "8d9c679c825c5fff298d66c41af30f35c289fc101868dfc9635547bada0daba6",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/shiboken6/VCRUNTIME140_1.dll",
+      "size_bytes": 41272,
+      "sha256": "e4d7ea5f4f4ff6d0c208e693853617cdef0ad71cfe5dd5c3ae16c8a6b64c18ea",
+      "version": "14.44.35211.0",
+      "component": "Microsoft Visual C++ Runtime DLL"
+    },
+    {
+      "relative_path": "_internal/shiboken6/shiboken6.abi3.dll",
+      "size_bytes": 384824,
+      "sha256": "47f4f9b44c95037565dd14f4be04f350f20c53c05483b750e0be867c39a7441e",
+      "version": "-",
+      "component": "shiboken6 C++ Binding Library"
+    },
+    {
+      "relative_path": "_internal/sqlite3.dll",
+      "size_bytes": 1504024,
+      "sha256": "8aa8b909a39fcc33d1ec2ad51eac6714a318c6efd04f963d21b75d8f64809ad6",
+      "version": "3.42.0.0",
+      "component": "SQLite Database Engine"
+    },
+    {
+      "relative_path": "_internal/unicodedata.pyd",
+      "size_bytes": 1137944,
+      "sha256": "2480a78815f619a631210e577e733c9bafecb7f608042e979423c5850ee390ff",
+      "version": "3.12.150.1013",
+      "component": "Python 3.12 Standard Library Module"
+    }
+  ]
+}

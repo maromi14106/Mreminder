@@ -1,5 +1,8 @@
 """Main window module."""
 
+from datetime import datetime
+
+from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction, QCloseEvent
 from PySide6.QtWidgets import (
     QDialog,
@@ -24,6 +27,8 @@ MARGIN = 10
 
 class MainWindow(QMainWindow):
     """Main window of the application."""
+
+    schedule_changed = Signal()
 
     def __init__(
         self,
@@ -133,22 +138,37 @@ class MainWindow(QMainWindow):
             try:
                 self._task_service.save_task(task)
                 self._reload_tasks()
+                self.schedule_changed.emit()
             except TaskRepositoryError as e:
                 QMessageBox.critical(self, "データベースエラー", str(e))
 
     def _edit_task(self) -> None:
         """Handle the edit task action."""
-        task = self._task_table.current_task()
-        if not task:
+        task_id = self._task_table.selected_task_id()
+        if task_id is None:
             QMessageBox.information(self, "情報", "編集するタスクを選択してください。")
             return
 
-        dialog = TaskDialog(self, task)
+        try:
+            latest_task = self._task_service.get_task(task_id)
+        except TaskRepositoryError as e:
+            QMessageBox.critical(self, "データベースエラー", str(e))
+            return
+
+        if latest_task is None:
+            self._reload_tasks()
+            QMessageBox.information(
+                self, "情報", "選択されたタスクは削除されています。"
+            )
+            return
+
+        dialog = TaskDialog(self, latest_task)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             updated_task = dialog.get_task()
             try:
                 self._task_service.save_task(updated_task)
                 self._reload_tasks()
+                self.schedule_changed.emit()
             except TaskRepositoryError as e:
                 QMessageBox.critical(self, "データベースエラー", str(e))
 
@@ -171,6 +191,7 @@ class MainWindow(QMainWindow):
             try:
                 self._task_service.remove_task(task.id)
                 self._reload_tasks()
+                self.schedule_changed.emit()
             except TaskRepositoryError as e:
                 QMessageBox.critical(self, "データベースエラー", str(e))
 
@@ -187,7 +208,18 @@ class MainWindow(QMainWindow):
         """Update the status bar information."""
         count = self._task_table.rowCount()
         self._status_task_count.setText(f"タスク数：{count}")
-        self._status_next_notify.setText("次回通知：なし")
+
+        now = datetime.now()
+        next_dt = self._task_service.get_next_notification_at(now)
+
+        if next_dt is None:
+            self._status_next_notify.setText("次回通知：なし")
+        elif next_dt <= now:
+            self._status_next_notify.setText("次回通知：まもなく")
+        else:
+            self._status_next_notify.setText(
+                f"次回通知：{next_dt.strftime('%Y/%m/%d %H:%M')}"
+            )
 
     def _show_not_implemented(self) -> None:
         """Show a 'not implemented' message box."""
@@ -207,6 +239,7 @@ class MainWindow(QMainWindow):
 
     def show_window(self) -> None:
         """Show and bring the window to front."""
+        self._reload_tasks()
         self.show()
         self.raise_()
         self.activateWindow()
