@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generated_at": "2026-12-15T10:17:08.057850+00:00",
-    "git_commit": "beb2dde5b217f41ccf489ba5373b6bac929dffe9",
+    "generated_at": "2026-12-15T10:41:37.737020+00:00",
+    "git_commit": "d12d8e21dcd555f2290799bbce2364fd5641ed6d",
     "python_executable": "python.exe",
     "python_version": "3.12.0",
     "pyinstaller_version": "6.21.0",
