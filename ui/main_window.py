@@ -1,32 +1,104 @@
-"""Main window module."""
+"""The main window owns presentation state, never the SQLite connection."""
 
 from datetime import datetime
+from functools import partial
 
-from PySide6.QtCore import Signal
-from PySide6.QtGui import QAction, QCloseEvent
+from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QCloseEvent,
+    QColor,
+    QIcon,
+    QKeySequence,
+    QLinearGradient,
+    QPainter,
+    QPixmap,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QDialog,
+    QFrame,
+    QHBoxLayout,
     QLabel,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QVBoxLayout,
     QWidget,
 )
 
+from core.schedule import pending_at
 from database.exceptions import TaskRepositoryError
+from models.task import QUICK_TIMES, WEEKDAYS, Task
 from services.autostart_service import AutoStartService
 from services.notification_sound_service import NotificationSoundService
-from services.task_service import TaskService
+from services.task_service import TaskService, merge_edit
 from ui.dialogs.task_dialog import TaskDialog
+from ui.theme import BLUE, SUBTLE
+from ui.widgets.glyphs import button, glyph, icon_label, label, symbol
+from ui.widgets.next_notice import NextNotice
 from ui.widgets.task_table import TaskTable
 
-WINDOW_WIDTH = 900
-WINDOW_HEIGHT = 600
-MARGIN = 10
+MARGIN = 28
+WINDOW_WIDTH = 952
+WINDOW_HEIGHT = 708
+MIN_WIDTH = 708
+MIN_HEIGHT = 472
+MINUTE_MS = 60_000
+CENTER = Qt.AlignmentFlag.AlignCenter
+
+
+def _brand() -> QLabel:
+    size = 36
+    image = QPixmap(size * 3, size * 3)
+    image.setDevicePixelRatio(3)
+    image.fill(Qt.GlobalColor.transparent)
+    with QPainter(image) as p:
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        grad = QLinearGradient(0, 0, size, size)
+        grad.setColorAt(0, QColor("#ade1ff"))
+        grad.setColorAt(1, QColor("#7e9bff"))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(grad)
+        p.drawRoundedRect(QRectF(0, 0, size, size), 11, 11)
+        glyph(p, "ring", QRectF(6, 6, 24, 24), "#102348", 2)
+    result = label("")
+    result.setPixmap(image)
+    return result
+
+
+def _empty_state() -> QWidget:
+    content = QWidget()
+    col = QVBoxLayout(content)
+    col.setAlignment(CENTER)
+    col.setSpacing(8)
+    image = QPixmap(336, 216)
+    image.setDevicePixelRatio(3)
+    image.fill(Qt.GlobalColor.transparent)
+    with QPainter(image) as p:
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        for r, c in ((35, "#1b273e"), (28, "#22375a")):
+            p.setBrush(QColor(c))
+            p.drawEllipse(QPointF(56, 36), r, r)
+        glyph(p, "bell", QRectF(39, 19, 34, 34), BLUE)
+        for x, y, r in ((13, 48, 2), (95, 29, 2), (21, 14, 1.6), (85, 61, 1.5)):
+            p.setBrush(QColor("#769de0"))
+            p.drawEllipse(QPointF(x, y), r, r)
+        glyph(p, "plus", QRectF(1, 19, 14, 14), BLUE, 2.5)
+        glyph(p, "plus", QRectF(85, 5, 12, 12), BLUE, 2.5)
+    mark = label("")
+    mark.setPixmap(image)
+    col.addWidget(mark, 0, CENTER)
+    col.addSpacing(5)
+    col.addWidget(label("タスクはまだありません", "section"), 0, CENTER)
+    col.addWidget(
+        label("「タスクを追加」から最初の通知を設定しましょう。", "hint"), 0, CENTER
+    )
+    return content
 
 
 class MainWindow(QMainWindow):
-    """Main window of the application."""
+    """A single overview shared by normal launch, tray and IPC activation."""
 
     schedule_changed = Signal()
 
@@ -36,220 +108,232 @@ class MainWindow(QMainWindow):
         autostart_service: AutoStartService,
         sound_service: NotificationSoundService,
     ) -> None:
-        """Initialize the main window."""
         super().__init__()
-
-        self.setWindowTitle("Mreminder")
-        self.resize(WINDOW_WIDTH, WINDOW_HEIGHT)
-
-        self._allow_close = False
-
         self._task_service = task_service
         self._autostart_service = autostart_service
         self._sound_service = sound_service
-
-        self._action_add: QAction
-        self._action_edit: QAction
-        self._action_delete: QAction
-        self._action_quick_add: QAction
-        self._action_settings: QAction
-
-        self._task_table: TaskTable
-        self._status_task_count: QLabel
-        self._status_next_notify: QLabel
-
-        self._build_ui()
-        self._reload_tasks()
-
-    def _build_ui(self) -> None:
-        """Build the complete UI."""
-        self._create_actions()
-        self._create_menu()
-        self._create_toolbar()
-        self._create_central_widget()
-        self._create_statusbar()
-        self._connect_signals()
-
-    def _create_actions(self) -> None:
-        """Create actions for menus and toolbars."""
-        self._action_add = QAction("追加", self)
-        self._action_edit = QAction("編集", self)
-        self._action_delete = QAction("削除", self)
-        self._action_quick_add = QAction("クイック追加", self)
-        self._action_settings = QAction("設定...", self)
-
-    def _create_menu(self) -> None:
-        """Create the menu bar."""
-        menubar = self.menuBar()
-        menubar.addMenu("ファイル")
-        menubar.addMenu("編集")
-
-        settings_menu = menubar.addMenu("設定")
-        settings_menu.addAction(self._action_settings)
-
-        menubar.addMenu("ヘルプ")
-
-    def _create_toolbar(self) -> None:
-        """Create the main toolbar."""
-        toolbar = self.addToolBar("メインツールバー")
-        toolbar.setMovable(False)
-        toolbar.addAction(self._action_add)
-        toolbar.addAction(self._action_edit)
-        toolbar.addAction(self._action_delete)
-        toolbar.addSeparator()
-        toolbar.addAction(self._action_quick_add)
-
-    def _create_central_widget(self) -> None:
-        """Create and set the central widget."""
-        central = QWidget()
-        layout = QVBoxLayout()
-        layout.setContentsMargins(MARGIN, MARGIN, MARGIN, MARGIN)
-
+        self._allow_close = False
+        self._upcoming: datetime | None = None
+        self._next_title = ""
+        self.setWindowTitle("Mreminder")
+        self.setMinimumSize(MIN_WIDTH, MIN_HEIGHT)
+        self.resize(WINDOW_WIDTH, WINDOW_HEIGHT)
+        page = QWidget()
+        page.setObjectName("canvas")
+        self.setCentralWidget(page)
+        col = QVBoxLayout(page)
+        col.setContentsMargins(MARGIN, 19, MARGIN, 24)
+        col.setSpacing(0)
+        col.addLayout(self._top_bar())
+        col.addSpacing(19)
+        self._status_next_notify = NextNotice()
+        col.addWidget(self._status_next_notify)
+        col.addSpacing(24)
+        col.addLayout(self._commands())
+        col.addSpacing(15)
         self._task_table = TaskTable()
-        layout.addWidget(self._task_table)
+        self._task_table.doubleClicked.connect(self._edit_task)
+        self._task_table.edit_requested.connect(self._edit_task)
+        self._task_table.delete_requested.connect(self._delete_task)
+        panel = QFrame()
+        panel.setObjectName("panel")
+        listing = QVBoxLayout(panel)
+        listing.setContentsMargins(1, 1, 1, 1)
+        self._empty = _empty_state()
+        listing.addWidget(self._task_table)
+        listing.addWidget(self._empty)
+        col.addWidget(panel, 1)
+        for key, slot in (("Ctrl+N", self._add_task), ("Ctrl+,", self._show_settings)):
+            QShortcut(QKeySequence(key), self).activated.connect(slot)
+        for key, slot in (
+            ("Delete", self._delete_task),
+            ("Return", self._edit_task),
+            ("F2", self._edit_task),
+        ):
+            shortcut = QShortcut(QKeySequence(key), self._task_table)
+            shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
+            shortcut.activated.connect(slot)
+        self._clock = QTimer(self)
+        self._clock.setSingleShot(True)
+        self._clock.setTimerType(Qt.TimerType.PreciseTimer)
+        self._clock.timeout.connect(self._tick)
+        self.refresh_tasks()
 
-        central.setLayout(layout)
-        self.setCentralWidget(central)
+    def _top_bar(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(_brand())
+        row.addWidget(label("Mreminder", "brand"))
+        row.addStretch()
+        row.addWidget(icon_label("calendar", SUBTLE, 17))
+        self._date = label("", "hint")
+        row.addWidget(self._date)
+        row.addSpacing(8)
+        divider = QFrame()
+        divider.setFixedSize(1, 19)
+        divider.setObjectName("divider")
+        row.addWidget(divider)
+        settings = button(" 設定", "settings", "quiet")
+        settings.setToolTip("設定  (Ctrl+,)")
+        settings.clicked.connect(self._show_settings)
+        row.addWidget(settings)
+        return row
 
-    def _create_statusbar(self) -> None:
-        """Create and set up the status bar."""
-        statusbar = self.statusBar()
+    def _commands(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(label("タスク一覧", "section"))
+        self._status_task_count = label("0", "count")
+        self._status_task_count.setAlignment(CENTER)
+        self._status_task_count.setMinimumWidth(25)
+        self._status_task_count.setFixedHeight(22)
+        row.addWidget(self._status_task_count)
+        row.addStretch()
+        self._quick = button(" クイック追加    ", "bolt")
+        arrow = icon_label("down", "#c2cfe5", 15)
+        arrow.setParent(self._quick)
+        arrow.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self._quick.setFixedWidth(155)
+        arrow.setFixedSize(15, 15)
+        arrow.move(126, 11)
+        arrow.show()
+        self._quick_menu = QMenu(self._quick)
+        for amount, name in QUICK_TIMES.items():
+            action = self._quick_menu.addAction(QIcon(symbol("clock")), name)
+            action.triggered.connect(partial(self.quick_add, amount))
+        self._quick.setMenu(self._quick_menu)
+        row.addWidget(self._quick)
+        add = button(" タスクを追加", "plus", "primary", 19)
+        add.setToolTip("タスクを追加  (Ctrl+N)")
+        add.clicked.connect(self._add_task)
+        row.addWidget(add)
+        return row
 
-        self._status_task_count = QLabel("タスク数：0")
-        statusbar.addWidget(self._status_task_count)
+    def _tick(self) -> None:
+        """Advance relative date text without polling SQLite."""
+        now = datetime.now()
+        self._date.setText(
+            f"{now.year}年{now.month}月{now.day}日（{WEEKDAYS[now.weekday()][0]}）"
+        )
+        self._status_next_notify.set_notice(now, self._upcoming, self._next_title)
+        delay = MINUTE_MS - now.second * 1000 - now.microsecond // 1000
+        self._clock.start(delay)
 
-        self._status_next_notify = QLabel("次回通知：なし")
-        statusbar.addPermanentWidget(self._status_next_notify)
+    def refresh_tasks(self) -> None:
+        """Update the list, count and next notice as one snapshot."""
+        try:
+            now = datetime.now()
+            tasks = self._task_service.load_tasks()
+            self._upcoming = self._task_service.get_next_notification_at(now, tasks)
+        except TaskRepositoryError as exc:
+            QMessageBox.critical(self, "データベースエラー", str(exc))
+            return
+        self._next_title = next(
+            (
+                t.title
+                for t in tasks
+                if (at := pending_at(t, now)) and max(at, now) == self._upcoming
+            ),
+            "",
+        )
+        self._task_table.refresh(tasks)
+        self._task_table.setVisible(bool(tasks))
+        self._empty.setVisible(not tasks)
+        self._status_task_count.setText(str(len(tasks)))
+        self._tick()
 
-    def _connect_signals(self) -> None:
-        """Connect signals and slots."""
-        self._action_add.triggered.connect(self._add_task)
-        self._action_edit.triggered.connect(self._edit_task)
-        self._action_delete.triggered.connect(self._delete_task)
-        self._action_quick_add.triggered.connect(self._show_not_implemented)
-        self._action_settings.triggered.connect(self._show_settings)
-        self._task_table.doubleClicked.connect(lambda index: self._edit_task())
+    def _changed(self) -> None:
+        self.refresh_tasks()
+        self.schedule_changed.emit()
+
+    def quick_add(self, minutes: int, checked: bool = False) -> None:
+        """Use the same operation from the toolbar and the tray."""
+        try:
+            self._task_service.quick_add(minutes)
+            self._changed()
+        except (TaskRepositoryError, ValueError) as exc:
+            QMessageBox.critical(self, "追加できませんでした", str(exc))
 
     def _add_task(self) -> None:
-        """Handle the add task action."""
-        dialog = TaskDialog(self)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            task = dialog.get_task()
-            try:
-                self._task_service.save_task(task)
-                self._reload_tasks()
-                self.schedule_changed.emit()
-            except TaskRepositoryError as e:
-                QMessageBox.critical(self, "データベースエラー", str(e))
+        self._edit(TaskDialog(self))
 
     def _edit_task(self) -> None:
-        """Handle the edit task action."""
-        task_id = self._task_table.selected_task_id()
-        if task_id is None:
-            QMessageBox.information(self, "情報", "編集するタスクを選択してください。")
+        key = self._task_table.selected_task_id()
+        if key is None:
             return
-
         try:
-            latest_task = self._task_service.get_task(task_id)
-        except TaskRepositoryError as e:
-            QMessageBox.critical(self, "データベースエラー", str(e))
+            task = self._task_service.get_task(key)
+        except TaskRepositoryError as exc:
+            QMessageBox.critical(self, "データベースエラー", str(exc))
             return
-
-        if latest_task is None:
-            self._reload_tasks()
+        if not task:
+            self.refresh_tasks()
             QMessageBox.information(
                 self, "情報", "選択されたタスクは削除されています。"
             )
             return
+        self._edit(TaskDialog(self, task), task)
 
-        dialog = TaskDialog(self, latest_task)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            updated_task = dialog.get_task()
-            try:
-                self._task_service.save_task(updated_task)
-                self._reload_tasks()
-                self.schedule_changed.emit()
-            except TaskRepositoryError as e:
-                QMessageBox.critical(self, "データベースエラー", str(e))
+    def _edit(self, editor: TaskDialog, original: Task | None = None) -> None:
+        try:
+            if editor.exec() == QDialog.DialogCode.Accepted:
+                draft = editor.get_task()
+                if original is not None and original.id is not None:
+                    latest = self._task_service.get_task(original.id)
+                    if latest is not None:
+                        draft = merge_edit(original, draft, latest)
+                self._task_service.save_task(draft)
+                self._changed()
+        except (ValueError, TaskRepositoryError) as exc:
+            QMessageBox.critical(self, "保存できませんでした", str(exc))
+        finally:
+            editor.deleteLater()
 
     def _delete_task(self) -> None:
-        """Handle the delete task action."""
         task = self._task_table.current_task()
-        if not task or task.id is None:
-            QMessageBox.information(self, "情報", "削除するタスクを選択してください。")
+        if task is None or task.id is None:
             return
-
-        reply = QMessageBox.question(
-            self,
-            "削除の確認",
-            f"タスク「{task.title}」を削除してもよろしいですか？",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
+        yes, no = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
+        title = self.fontMetrics().elidedText(
+            task.title, Qt.TextElideMode.ElideRight, 350
         )
-
-        if reply == QMessageBox.StandardButton.Yes:
+        if (
+            QMessageBox.question(
+                self, "削除の確認", f"「{title}」を削除しますか？", yes | no, no
+            )
+            == yes
+        ):
             try:
                 self._task_service.remove_task(task.id)
-                self._reload_tasks()
-                self.schedule_changed.emit()
-            except TaskRepositoryError as e:
-                QMessageBox.critical(self, "データベースエラー", str(e))
-
-    def _reload_tasks(self) -> None:
-        """Reload tasks from database and refresh UI."""
-        try:
-            tasks = self._task_service.load_tasks()
-            self._task_table.refresh(tasks)
-            self._update_status()
-        except TaskRepositoryError as e:
-            QMessageBox.critical(self, "データベースエラー", str(e))
-
-    def _update_status(self) -> None:
-        """Update the status bar information."""
-        count = self._task_table.rowCount()
-        self._status_task_count.setText(f"タスク数：{count}")
-
-        now = datetime.now()
-        next_dt = self._task_service.get_next_notification_at(now)
-
-        if next_dt is None:
-            self._status_next_notify.setText("次回通知：なし")
-        elif next_dt <= now:
-            self._status_next_notify.setText("次回通知：まもなく")
-        else:
-            self._status_next_notify.setText(
-                f"次回通知：{next_dt.strftime('%Y/%m/%d %H:%M')}"
-            )
-
-    def _show_not_implemented(self) -> None:
-        """Show a 'not implemented' message box."""
-        QMessageBox.information(self, "情報", "未実装です")
+                self._changed()
+            except TaskRepositoryError as exc:
+                QMessageBox.critical(self, "データベースエラー", str(exc))
 
     def _show_settings(self) -> None:
-        """Show the settings dialog."""
         from ui.dialogs.settings_dialog import SettingsDialog
 
         dialog = SettingsDialog(self, self._autostart_service, self._sound_service)
         dialog.exec()
+        dialog.deleteLater()
 
     def allow_close(self) -> None:
-        """Allow the window to be closed."""
+        """On explicit exit, stop the clock and close the top-level window."""
         self._allow_close = True
+        self._clock.stop()
         self.close()
 
     def show_window(self) -> None:
-        """Show and bring the window to front."""
-        self._reload_tasks()
-        self.show()
+        """Restore the UI even if it was minimized before the tray action."""
+        self.refresh_tasks()
+        if self.isMinimized():
+            self.showNormal()
+        else:
+            self.show()
         self.raise_()
         self.activateWindow()
 
-    def refresh_tasks(self) -> None:
-        """Refresh the tasks list safely from outside."""
-        self._reload_tasks()
-
     def closeEvent(self, event: QCloseEvent) -> None:
-        """Override close event to hide instead of exit."""
+        """The regular close button leaves scheduling active in the tray."""
         if self._allow_close:
             event.accept()
         else:

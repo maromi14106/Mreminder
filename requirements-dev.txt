@@ -1,7 +1,4 @@
 -r requirements.txt
-PyInstaller==6.10.0
-pytest==8.3.2
-pytest-qt==4.4.0
-pytest-mock==3.14.0
-ruff==0.6.1
-black==24.8.0
+PyInstaller==6.21.0
+pyinstaller-hooks-contrib==2026.6
+pytest==9.1.1

@@ -1,19 +1,19 @@
 {
   "metadata": {
-    "generated_at": "2026-08-04T16:30:06.271646+00:00",
-    "git_commit": "c3e2b3cfe1484e6e125ac21317c3688dac7a8d4c",
+    "generated_at": "2026-12-15T10:17:08.057850+00:00",
+    "git_commit": "beb2dde5b217f41ccf489ba5373b6bac929dffe9",
     "python_executable": "python.exe",
     "python_version": "3.12.0",
     "pyinstaller_version": "6.21.0",
-    "spec_sha256": "6569df4e65aca96297d7e2ba58dd65a514efdefe09bd8230524a2d5aeec6b0e4",
-    "file_count": 51
+    "spec_sha256": "59f6dcf495119c74e5964dae82d0eca02bab8b60233e708a4a9b49e1ec9baf52",
+    "file_count": 48
   },
   "files": [
     {
       "relative_path": "Mreminder.exe",
-      "size_bytes": 1895788,
-      "sha256": "6a0c53ff8e1c99c61f74c92c0ce8cdb9f863d3f49b00307921d4fe37bb838d57",
-      "version": "1.0.0.0",
+      "size_bytes": 1974683,
+      "sha256": "abd4514efb02232e04410ad833de8f97999743f254d81d06aa9be9143b8a85b6",
+      "version": "1.1.0.0",
       "component": "Mreminder Main Executable (PyInstaller Bootloader)"
     },
     {
@@ -73,13 +73,6 @@
       "component": "Qt 6 OpenGL Library"
     },
     {
-      "relative_path": "_internal/PySide6/Qt6Svg.dll",
-      "size_bytes": 642360,
-      "sha256": "a7352e8062d02e2108e37db4050fb3315d3c03c7d36acdc24b98b9a6c129c1de",
-      "version": "6.11.1.0",
-      "component": "Qt 6 SVG Library"
-    },
-    {
       "relative_path": "_internal/PySide6/Qt6Widgets.dll",
       "size_bytes": 6594360,
       "sha256": "5a9f37dedd3dc5bcc1a4bb8ea919c49fc62df751a1450accc34379eb6710eab6",
@@ -136,23 +129,9 @@
       "component": "Microsoft Visual C++ Runtime DLL"
     },
     {
-      "relative_path": "_internal/PySide6/plugins/iconengines/qsvgicon.dll",
-      "size_bytes": 72504,
-      "sha256": "dd60826f1959faa7ea137e00959717450da9f2e0c151054daeff1e9d1226fab2",
-      "version": "6.11.1.0",
-      "component": "Qt 6 Plugin"
-    },
-    {
       "relative_path": "_internal/PySide6/plugins/imageformats/qico.dll",
       "size_bytes": 45880,
       "sha256": "f81378dd51392ff0d3ae094d5e59dfc4fa664a0ef4d756d6ed40584f90af2758",
-      "version": "6.11.1.0",
-      "component": "Qt 6 Plugin"
-    },
-    {
-      "relative_path": "_internal/PySide6/plugins/imageformats/qsvg.dll",
-      "size_bytes": 39224,
-      "sha256": "d4100055c3a4d6c1bca5e303e3d2049bde54d4e916442ee0a3e9b4dfa7d416fc",
       "version": "6.11.1.0",
       "component": "Qt 6 Plugin"
     },
@@ -278,7 +257,7 @@
     {
       "relative_path": "_internal/base_library.zip",
       "size_bytes": 1329520,
-      "sha256": "359ef5b1ba5ece1867f6be6dee4a10984d915ffc18dcc83c9b3a486d4e101436",
+      "sha256": "68b29a6e228d2017135d229f77ac84fde5812697dfe2b0676ef79f57d1c910db",
       "version": "-",
       "component": "Python 3.12 Standard Library Module"
     },

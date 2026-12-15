@@ -1,7 +1,7 @@
 """Version information."""
 
 APP_NAME = "Mreminder"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 
 
 def get_release_zip_name() -> str:

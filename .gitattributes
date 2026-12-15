@@ -1,0 +1,12 @@
+# Third-party file hashes cover line endings as well as text.
+licenses/** text eol=lf
+licenses/**/GPL-3.0-only.txt text eol=crlf
+licenses/**/LGPL-3.0-only.txt text eol=crlf
+licenses/OpenSSL/LICENSE.txt text eol=crlf
+licenses/Python/LICENSE.txt -text -diff
+licenses/Qt/attributions/** text eol=crlf
+runtime_provenance.json text eol=crlf
+licenses_manifest.json text eol=crlf
+dist_inventory.json text eol=crlf
+*.py text eol=lf
+*.bat text eol=crlf

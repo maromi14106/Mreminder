@@ -1,99 +1,101 @@
-"""Notification popup module."""
+"""A small non-activating reminder window."""
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import (
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtCore import QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPaintEvent
+from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget
 
+from core.schedule import parse_time
 from models.task import Task
+from ui.theme import BLUE, font
+from ui.widgets.glyphs import button, icon_label, label
+
+WIDTH = 350
+HEIGHT = 161
+INSET = 18
 
 
 class NotificationPopup(QWidget):
-    """Custom popup widget for task notifications."""
+    """An independent topmost tool that leaves keyboard focus in the active app."""
 
     completed = Signal(Task)
     snoozed = Signal(Task)
 
     def __init__(self, task: Task) -> None:
-        """Initialize the popup."""
-        super().__init__()
-        self._task = task
-
-        self.setWindowFlags(
-            Qt.WindowType.FramelessWindowHint
+        super().__init__(
+            None,
+            Qt.WindowType.Tool
+            | Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
-            | Qt.WindowType.WindowDoesNotAcceptFocus
+            | Qt.WindowType.WindowDoesNotAcceptFocus,
         )
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-
-        self.setFixedSize(280, 100)
-        self.setObjectName("NotificationPopup")
-
-        self.setStyleSheet("""
-            #NotificationPopup {
-                background-color: #2b2b2b;
-                border: 1px solid #555555;
-                border-radius: 8px;
-            }
-            QLabel {
-                color: #ffffff;
-            }
-            QPushButton {
-                background-color: #3c3f41;
-                color: #ffffff;
-                border: 1px solid #555555;
-                border-radius: 4px;
-                padding: 4px;
-            }
-            QPushButton:hover {
-                background-color: #4c5052;
-            }
-        """)
-
-        self._build_ui()
-
-    def _build_ui(self) -> None:
-        """Build the UI layout."""
-        layout = QVBoxLayout()
-        layout.setContentsMargins(15, 10, 15, 10)
-
-        header = QLabel("リマインダー")
-        header.setStyleSheet("font-weight: bold; font-size: 12px; color: #a0a0a0;")
-        layout.addWidget(header)
-
-        title = QLabel(self._task.title)
-        title.setStyleSheet("font-size: 14px; margin-top: 5px; margin-bottom: 5px;")
-        layout.addWidget(title)
-
-        button_layout = QHBoxLayout()
-
-        btn_complete = QPushButton("完了")
-        btn_snooze = QPushButton("5分後")
-
-        btn_complete.clicked.connect(self._on_complete)
-        btn_snooze.clicked.connect(self._on_snooze)
-
-        button_layout.addStretch()
-        button_layout.addWidget(btn_snooze)
-        button_layout.addWidget(btn_complete)
-
-        layout.addLayout(button_layout)
-
-        self.setLayout(layout)
-
-    def _on_complete(self) -> None:
-        """Handle complete button click."""
-        self.completed.emit(self._task)
-
-    def _on_snooze(self) -> None:
-        """Handle snooze button click."""
-        self.snoozed.emit(self._task)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setFixedSize(WIDTH, HEIGHT)
+        self.setWindowTitle("Mreminder")
+        body = QVBoxLayout(self)
+        body.setContentsMargins(INSET, 14, INSET, 16)
+        body.setSpacing(6)
+        top = QHBoxLayout()
+        top.setSpacing(8)
+        top.addWidget(icon_label("ring", BLUE, 19))
+        top.addWidget(label("Mreminder", "metric"))
+        top.addStretch()
+        self._time = label("", "hint")
+        top.addWidget(self._time)
+        body.addLayout(top)
+        self._title = label("")
+        self._title.setFont(font(17, bold=True))
+        self._title.setWordWrap(True)
+        self._title.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored
+        )
+        body.addWidget(self._title, 1)
+        actions = QHBoxLayout()
+        actions.setSpacing(10)
+        snooze = button(" 5分後に再通知", "snooze")
+        snooze.clicked.connect(self._on_snooze)
+        finish = button(" 完了", "check", "primary")
+        finish.clicked.connect(self._on_complete)
+        actions.addWidget(snooze, 5)
+        actions.addWidget(finish, 4)
+        body.addLayout(actions)
+        self.set_task(task)
 
     @property
     def task(self) -> Task:
-        """Get the associated task."""
+        """Return the latest version associated with this window."""
         return self._task
+
+    def set_task(self, task: Task) -> None:
+        """Limit long reminders to two lines and keep the full accessible text."""
+        self._task = task
+        delayed = parse_time(task.snoozed_until)
+        clock = delayed.strftime("%H:%M") if delayed else task.remind_at
+        self._time.setText(f"{task.repeat_type}    {clock}")
+        self._title.setAccessibleName(task.title)
+        metrics = self._title.fontMetrics()
+        width = WIDTH - INSET * 2
+        first = metrics.elidedText(task.title, Qt.TextElideMode.ElideRight, width)
+        if first != task.title:
+            first = first.removesuffix("…")
+            rest = task.title[len(first) :]
+            first += "\n" + metrics.elidedText(rest, Qt.TextElideMode.ElideRight, width)
+        self._title.setText(first)
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        with QPainter(self) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            fill = QLinearGradient(0, 0, self.width(), self.height())
+            fill.setColorAt(0, QColor("#213553"))
+            fill.setColorAt(1, QColor("#151e30"))
+            p.setPen(QColor("#476188"))
+            p.setBrush(fill)
+            p.drawRoundedRect(
+                QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 16, 16
+            )
+
+    def _on_complete(self) -> None:
+        self.completed.emit(self._task)
+
+    def _on_snooze(self) -> None:
+        self.snoozed.emit(self._task)

@@ -137,6 +137,13 @@ for %%F in (README.md CHANGELOG.md THIRD_PARTY_NOTICES.md SOURCE_AVAILABILITY.md
     )
 )
 
+mkdir "release\staging\Mreminder\docs\images"
+copy /Y "docs\images\main.png" "release\staging\Mreminder\docs\images\main.png"
+if errorlevel 1 (
+    echo [ERROR] Failed to copy the README screenshot.
+    goto cleanup_and_fail
+)
+
 xcopy "licenses" "release\staging\Mreminder\licenses\" /E /I /H /Y
 if errorlevel 1 (
     echo [ERROR] Failed to copy licenses directory.

@@ -1,8 +1,10 @@
-import sys
 import json
-import zipfile
+import shutil
 import subprocess
+import sys
+import zipfile
 from pathlib import Path
+
 import pytest
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -57,8 +59,15 @@ def test_qt_attribution_deterministic_output():
 
 
 # 3. Test Provenance Fail-Closed on 9, 11, Duplicate, and Unknown Paths
-def test_provenance_actual_mismatch_fails():
-    prov_file = ROOT_DIR / "runtime_provenance.json"
+def test_provenance_actual_mismatch_fails(tmp_path: Path) -> None:
+    """Run destructive negative cases against an isolated metadata copy."""
+    shutil.copytree(ROOT_DIR / "licenses", tmp_path / "licenses")
+    shutil.copy2(ROOT_DIR / "licenses_manifest.json", tmp_path)
+    verifier = tmp_path / "tools" / "verify_licenses.py"
+    verifier.parent.mkdir()
+    shutil.copy2(ROOT_DIR / "tools" / verifier.name, verifier)
+    prov_file = tmp_path / "runtime_provenance.json"
+    shutil.copy2(ROOT_DIR / prov_file.name, prov_file)
 
     # Test 1: 9 items (missing one item)
     data = json.loads(prov_file.read_text(encoding="utf-8"))
@@ -66,7 +75,7 @@ def test_provenance_actual_mismatch_fails():
     data_9["runtime_dlls"] = data["runtime_dlls"][:9]
     prov_file.write_text(json.dumps(data_9), encoding="utf-8")
 
-    res = run_python_module("tools/verify_licenses.py")
+    res = run_python_module(str(verifier), tmp_path)
     assert res.returncode != 0
     assert "records" in res.stderr or "mismatch" in res.stderr.lower()
 
@@ -75,7 +84,7 @@ def test_provenance_actual_mismatch_fails():
     data_11["runtime_dlls"] = data["runtime_dlls"] + [data["runtime_dlls"][0]]
     prov_file.write_text(json.dumps(data_11), encoding="utf-8")
 
-    res = run_python_module("tools/verify_licenses.py")
+    res = run_python_module(str(verifier), tmp_path)
     assert res.returncode != 0
 
     # Test 3: Unknown path
@@ -83,11 +92,8 @@ def test_provenance_actual_mismatch_fails():
     data_unk["runtime_dlls"][0]["relative_path"] = "_internal/UNKNOWN_DLL.dll"
     prov_file.write_text(json.dumps(data_unk), encoding="utf-8")
 
-    res = run_python_module("tools/verify_licenses.py")
+    res = run_python_module(str(verifier), tmp_path)
     assert res.returncode != 0
-
-    # Restore valid provenance
-    run_python_module("tools/generate_provenance.py")
 
 
 # 4. Test Qt Official Input Missing Failure

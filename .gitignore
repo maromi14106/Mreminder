@@ -217,3 +217,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Mreminder local data, archives and Windows release outputs
+/.local-archive/
+/release/
+/data/
+/diag_output.txt
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.wav
+*.old

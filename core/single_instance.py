@@ -1,190 +1,130 @@
-"""Single instance application module."""
+"""Coordinate app launches with the existing per-profile lock and IPC names."""
 
-import hashlib
 import time
+from hashlib import sha256
 from pathlib import Path
-from PySide6.QtCore import QObject, Signal, QLockFile
+
+from PySide6.QtCore import QLockFile, QObject, QTimer, Signal
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
 from core.app_paths import get_app_data_dir
+from core.logger import get_logger
+
+RETRIES = 10
+CONNECT_MS = 200
+WRITE_MS = 500
+REQUEST_BYTES = 4
+IDENTIFIER_LENGTH = 16
 
 
 class SingleInstanceError(Exception):
-    """Exception raised for errors in the single instance module."""
-
-    pass
+    """The primary window could not start or acknowledge a request."""
 
 
 class SingleInstance(QObject):
-    """Class to ensure only a single instance of the application is running."""
+    """Own the lock until the database and all windows are closed."""
 
     show_requested = Signal()
 
     def __init__(
         self, lock_path: Path | None = None, server_name: str | None = None
     ) -> None:
-        """Initialize the SingleInstance."""
         super().__init__()
-
-        if lock_path and server_name:
-            self._lock_path = lock_path
-            self._server_name = server_name
-        else:
-            app_data_dir = get_app_data_dir()
-            self._lock_path = (
-                lock_path if lock_path else app_data_dir / "mreminder.lock"
-            )
-
-            if server_name:
-                self._server_name = server_name
-            else:
-                # Create a stable hash based on the app data directory
-                dir_hash = hashlib.sha256(
-                    str(app_data_dir).encode("utf-8")
-                ).hexdigest()[:16]
-                self._server_name = f"Local\\mreminder_ipc_{dir_hash}"
-
-        self._is_primary = False
+        home = lock_path.parent if lock_path and server_name else get_app_data_dir()
+        token = sha256(str(home).encode()).hexdigest()[:IDENTIFIER_LENGTH]
+        self._name = server_name or f"Local\\mreminder_ipc_{token}"
+        self._lock = QLockFile(str(lock_path or home / "mreminder.lock"))
+        self._lock.setStaleLockTime(0)
         self._server: QLocalServer | None = None
-        self._lock_file: QLockFile | None = None
-
-        self._check_and_start()
+        if not self._lock.tryLock(0):
+            get_logger().info("Secondary launch")
+            return
+        server = QLocalServer(self)
+        try:
+            if not server.listen(self._name):
+                QLocalServer.removeServer(self._name)
+                if not server.listen(self._name):
+                    raise SingleInstanceError(
+                        f"QLocalServer listen失敗: {server.errorString()}"
+                    )
+            self._server = server
+            server.newConnection.connect(self._accept)
+            get_logger().info("Primary acquired lock, listening for requests")
+        except Exception:
+            self._lock.unlock()
+            raise
 
     @property
     def is_primary(self) -> bool:
-        """Return True if this is the primary instance."""
-        return self._is_primary
+        """Only the lock owner may run the scheduler."""
+        return self._server is not None
 
-    def _check_and_start(self) -> None:
-        """Check if another instance is running, otherwise start the local server."""
-        from core.logger import get_logger
+    def _accept(self) -> None:
+        """Drain queued connections without blocking the GUI on incoming data."""
+        while self._server and self._server.hasPendingConnections():
+            socket = self._server.nextPendingConnection()
+            if not socket:
+                break
+            socket.setReadBufferSize(REQUEST_BYTES)
+            socket.readyRead.connect(self._ready)
+            socket.disconnected.connect(socket.deleteLater)
+            QTimer.singleShot(WRITE_MS, socket, socket.disconnectFromServer)
+            self._read(socket)
 
-        logger = get_logger()
+    def _ready(self) -> None:
+        socket = self.sender()
+        if isinstance(socket, QLocalSocket):
+            self._read(socket)
 
-        self._lock_file = QLockFile(str(self._lock_path))
-        self._lock_file.setStaleLockTime(0)
-
-        logger.info(f"lock_path: {self._lock_path}")
-        logger.info(f"server_name: {self._server_name}")
-
-        if self._lock_file.tryLock(0):
-            # We got the lock, we are the primary instance
-            self._is_primary = True
-            logger.info("QLockFile取得成功")
-            logger.info("primary判定: True")
-
-            self._server = QLocalServer()
-            self._server.setSocketOptions(QLocalServer.SocketOption.NoOptions)
-
-            if not self._server.listen(self._server_name):
-                # Try to remove stale server socket if it exists and try again
-                QLocalServer.removeServer(self._server_name)
-                self._server = QLocalServer()
-                self._server.setSocketOptions(QLocalServer.SocketOption.NoOptions)
-                if not self._server.listen(self._server_name):
-                    error_msg = self._server.errorString()
-                    logger.error(f"QLocalServer listen失敗: {error_msg}")
-                    self._server = None
-                    if self._lock_file and self._lock_file.isLocked():
-                        self._lock_file.unlock()
-                    self._is_primary = False
-                    raise SingleInstanceError(f"QLocalServer listen失敗: {error_msg}")
-            logger.info("QLocalServer listen成功")
-
-            self._server.newConnection.connect(self._handle_new_connection)
-        else:
-            # We failed to get the lock, we are a secondary instance
-            self._is_primary = False
-            logger.info("QLockFile取得失敗")
-            logger.info("secondary判定: True")
+    def _read(self, socket: QLocalSocket) -> None:
+        if socket.bytesAvailable() < REQUEST_BYTES:
+            return
+        command = bytes(socket.read(REQUEST_BYTES))
+        socket.disconnectFromServer()
+        if command == b"SHOW":
+            self.show_requested.emit()
 
     def notify_primary(self, silent: bool = False) -> None:
-        """Send a message to the primary instance.
-
-        Retries connection for up to 2 seconds.
-        Raises SingleInstanceError on failure.
-        """
-        from core.logger import get_logger
-
-        logger = get_logger()
-
+        """Allow the first process time to bring up its local server."""
         if self.is_primary:
             return
-
-        message = "PING" if silent else "SHOW"
-        max_retries = 10
-        retry_interval_ms = 200
-
-        for attempt in range(1, max_retries + 1):
-            socket = QLocalSocket()
-            socket.connectToServer(self._server_name)
-
-            if socket.waitForConnected(retry_interval_ms):
-                bytes_written = socket.write(message.encode("utf-8"))
-                if bytes_written < 0:
-                    error_msg = socket.errorString()
-                    logger.error(f"{message}送信失敗 (write error): {error_msg}")
+        request = "PING" if silent else "SHOW"
+        for attempt in range(1, RETRIES + 1):
+            client = QLocalSocket()
+            client.connectToServer(self._name)
+            if not client.waitForConnected(CONNECT_MS):
+                client.abort()
+                time.sleep(CONNECT_MS / 1000)
+                continue
+            prefix = (
+                f"Failed to write to primary instance (Server: {self._name}, "
+                f"Message: '{request}', Attempt: {attempt}): "
+            )
+            try:
+                if client.write(request.encode()) != REQUEST_BYTES:
+                    raise SingleInstanceError(prefix + client.errorString())
+                client.flush()
+                if (
+                    not client.waitForBytesWritten(WRITE_MS)
+                    and client.bytesToWrite() > 0
+                ):
                     raise SingleInstanceError(
-                        f"Failed to write to primary instance (Server: {self._server_name}, Message: '{message}', Attempt: {attempt}): {error_msg}"
+                        prefix
+                        + "waitForBytesWritten failed and bytesToWrite > 0: "
+                        + client.errorString()
                     )
-                socket.flush()
-
-                if not socket.waitForBytesWritten(500):
-                    if socket.bytesToWrite() > 0:
-                        error_msg = socket.errorString()
-                        logger.error(
-                            f"{message}送信失敗 (waitForBytesWritten): {error_msg}"
-                        )
-                        raise SingleInstanceError(
-                            f"Failed to write to primary instance (Server: {self._server_name}, Message: '{message}', Attempt: {attempt}): waitForBytesWritten failed and bytesToWrite > 0: {error_msg}"
-                        )
-
-                socket.disconnectFromServer()
-                socket.waitForDisconnected(500)
-                logger.info(f"{message}送信成功")
+                get_logger().info("Sent %s", request)
                 return
-
-            # Connection failed, wait and retry
-            time.sleep(retry_interval_ms / 1000.0)
-
-        # Total timeout
-        logger.error(f"{message}送信失敗 (timeout)")
-        raise SingleInstanceError(f"{message}送信失敗 (timeout)")
-
-    def _handle_new_connection(self) -> None:
-        """Handle incoming connections from secondary instances."""
-        if self._server is None:
-            return
-
-        socket = self._server.nextPendingConnection()
-        if not socket:
-            return
-
-        if socket.waitForReadyRead(500):
-            message = socket.readAll().data().decode("utf-8")
-            if message == "SHOW":
-                self.show_requested.emit()
-            elif message == "PING":
-                pass  # Just existence check
-            else:
-                pass  # Ignore unknown messages
-
-        socket.disconnectFromServer()
-        socket.deleteLater()
+            finally:
+                client.disconnectFromServer()
+        raise SingleInstanceError(f"{request}送信失敗 (timeout)")
 
     def close(self) -> None:
-        """Close the local server and release the lock."""
-        if self._is_primary:
-            if self._server:
-                if self._server.isListening():
-                    self._server.close()
-                # Do not unconditionally call removeServer, only cleanup what we own
-                QLocalServer.removeServer(self._server_name)
-                self._server = None
-
-            if self._lock_file:
-                if self._lock_file.isLocked():
-                    self._lock_file.unlock()
-                self._lock_file = None
-
-            self._is_primary = False
+        """Only remove the endpoint owned by this process."""
+        if self._server is not None:
+            server, self._server = self._server, None
+            try:
+                server.close()
+                QLocalServer.removeServer(self._name)
+            finally:
+                self._lock.unlock()

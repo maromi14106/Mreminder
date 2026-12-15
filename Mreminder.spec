@@ -76,6 +76,10 @@ excluded_patterns = [
 
 def is_unwanted(file_path):
     lower_path = file_path.lower().replace('\\', '/')
+    # Windows 10 and 11 supply these. Do not bundle copies from unrelated PATH entries.
+    name = lower_path.rsplit('/', 1)[-1]
+    if name == 'ucrtbase.dll' or name.startswith('api-ms-win-'):
+        return True
     # Filter unwanted binaries / datas by pattern
     if any(pattern.lower() in lower_path for pattern in excluded_patterns):
         return True

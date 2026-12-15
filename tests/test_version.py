@@ -11,7 +11,7 @@ from core.version import (
 def test_app_version():
     """Test app version information."""
     assert APP_NAME == "Mreminder"
-    assert APP_VERSION == "1.0.0"
+    assert APP_VERSION == "1.1.0"
 
 
 def test_windows_version_info():

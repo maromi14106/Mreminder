@@ -1,47 +1,48 @@
+"""Own one thread-bound SQLite connection for the lifetime of the app."""
+
 import sqlite3
-from pathlib import Path
-from typing import Any
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 from types import TracebackType
+from typing import Any, Self
 
 from core.app_paths import get_database_path
 
 
 class Database:
+    """Provide named rows and an explicit transaction boundary for repositories."""
+
     def __init__(self, db_path: str | Path | None = None) -> None:
-        path = Path(db_path) if db_path is not None else get_database_path()
-
-        # DBを保存するディレクトリが存在しない場合は作成
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self._connection = sqlite3.connect(
-            path,
-            detect_types=sqlite3.PARSE_DECLTYPES | sqlite3.PARSE_COLNAMES,
-        )
-
-        self._connection.execute("PRAGMA foreign_keys = ON;")
-        self._connection.execute("PRAGMA journal_mode = WAL;")
-
-        self._connection.row_factory = sqlite3.Row
-
-    @property
-    def connection(self) -> sqlite3.Connection:
-        return self._connection
+        path = get_database_path() if db_path is None else Path(db_path)
+        path.parent.mkdir(exist_ok=True, parents=True)
+        self.connection = sqlite3.connect(str(path))
+        try:
+            self.connection.row_factory = sqlite3.Row
+            self.execute("PRAGMA foreign_keys = ON")
+            self.execute("PRAGMA journal_mode = WAL")
+        except sqlite3.Error:
+            self.close()
+            raise
 
     def execute(self, sql: str, parameters: Sequence[Any] = ()) -> sqlite3.Cursor:
-        return self._connection.execute(sql, parameters)
+        """Run a parameterized statement."""
+        return self.connection.execute(sql, parameters)
 
     def executemany(
         self, sql: str, seq_of_parameters: Iterable[Sequence[Any]]
     ) -> sqlite3.Cursor:
-        return self._connection.executemany(sql, seq_of_parameters)
+        """Run one statement over a set of rows."""
+        return self.connection.executemany(sql, seq_of_parameters)
 
     def commit(self) -> None:
-        self._connection.commit()
+        """Commit outstanding work."""
+        self.connection.commit()
 
     def close(self) -> None:
-        self._connection.close()
+        """Release the database handle."""
+        self.connection.close()
 
-    def __enter__(self) -> "Database":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(

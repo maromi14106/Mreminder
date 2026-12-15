@@ -1,16 +1,12 @@
-"""Resource paths module."""
+"""Resolve application resources for Python and PyInstaller."""
 
 import sys
 from pathlib import Path
 
 
 def get_resource_path(relative_path: str | Path) -> Path:
-    """Get absolute path to resource, works for dev and for PyInstaller."""
-    try:
-        # PyInstaller creates a temp folder and stores path in _MEIPASS
-        base_path = Path(sys._MEIPASS)  # type: ignore
-    except AttributeError:
-        # We are not frozen, use project root.
-        base_path = Path(__file__).resolve().parent.parent
-
-    return base_path / relative_path
+    """Return an absolute path without relying on the launch directory."""
+    return (
+        Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[1]))
+        / relative_path
+    )

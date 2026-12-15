@@ -1,22 +1,21 @@
-"""Application paths module."""
+"""Stable profile paths shared with the original portable build."""
 
 import os
 from pathlib import Path
 
+from core.version import APP_NAME
+
+DATABASE_NAME = "mreminder.db"
+
 
 def get_app_data_dir() -> Path:
-    """Get the application data directory."""
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        base_dir = Path(local_app_data)
-    else:
-        base_dir = Path.home() / "AppData" / "Local"
-
-    app_dir = base_dir / "Mreminder"
-    app_dir.mkdir(parents=True, exist_ok=True)
-    return app_dir
+    """Create the same user directory as 1.0 on first launch."""
+    root = os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local"
+    folder = Path(root, APP_NAME)
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
 
 
 def get_database_path() -> Path:
-    """Get the default database file path."""
-    return get_app_data_dir() / "mreminder.db"
+    """Keep task data independent of the folder containing the binary."""
+    return get_app_data_dir() / DATABASE_NAME

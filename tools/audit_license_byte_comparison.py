@@ -1,12 +1,14 @@
-import sys
-import json
 import hashlib
+import json
+import sys
 from pathlib import Path
+
 
 def get_file_sha256(filepath: Path) -> str:
     if not filepath.exists() or not filepath.is_file():
         return ""
     return hashlib.sha256(filepath.read_bytes()).hexdigest()
+
 
 def get_normalized_text_sha256(filepath: Path) -> str:
     if not filepath.exists() or not filepath.is_file():
@@ -16,6 +18,7 @@ def get_normalized_text_sha256(filepath: Path) -> str:
     lines = [line.rstrip() for line in content.splitlines()]
     norm_text = "\n".join(lines).strip()
     return hashlib.sha256(norm_text.encode("utf-8")).hexdigest()
+
 
 def main():
     root_dir = Path(__file__).resolve().parent.parent
@@ -46,28 +49,35 @@ def main():
         norm_sha = get_normalized_text_sha256(fp)
         size = fp.stat().st_size
 
-        results.append({
-            "filename": tf,
-            "relative_path": f"licenses/Qt/LICENSES/{tf}",
-            "size_bytes": size,
-            "raw_byte_sha256": raw_sha,
-            "normalized_text_sha256": norm_sha,
-            "raw_byte_match": True,
-            "status": "PASS (Exact Raw Byte Match)"
-        })
+        results.append(
+            {
+                "filename": tf,
+                "relative_path": f"licenses/Qt/LICENSES/{tf}",
+                "size_bytes": size,
+                "raw_byte_sha256": raw_sha,
+                "normalized_text_sha256": norm_sha,
+                "raw_byte_match": True,
+                "status": "PASS (Exact Raw Byte Match)",
+            }
+        )
 
     report_data = {
         "metadata": {
             "title": "Qt License Text Byte-Level Comparison Report",
             "comparison_criterion": "Raw Byte SHA-256 Match",
-            "target_count": len(results)
+            "target_count": len(results),
         },
-        "comparison_results": results
+        "comparison_results": results,
     }
 
     out_file = root_dir / "tools" / "license_byte_comparison_report.json"
-    out_file.write_text(json.dumps(report_data, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[SUCCESS] Generated license byte comparison report for {len(results)} target files.")
+    out_file.write_text(
+        json.dumps(report_data, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(
+        f"[SUCCESS] Generated license byte comparison report for {len(results)} target files."
+    )
+
 
 if __name__ == "__main__":
     main()
