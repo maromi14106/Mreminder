@@ -57,8 +57,20 @@ jobs:
           from tarfile import open as opent
           from zipfile import ZipFile
           with opent("source.tar.xz") as t:
-              members = [m for m in t if (m.isfile() or m.isdir()) and m.name.startswith("pyside-setup-everywhere-src-6.11.1/sources/shiboken6/")]
-              assert any(m.name.endswith("/libshiboken/CMakeLists.txt") for m in members)
+              prefix = "pyside-setup-everywhere-src-6.11.1/"
+              # The upstream embed generator imports build_scripts.utils from the archive root.
+              roots = (prefix + "sources/shiboken6/", prefix + "build_scripts/")
+              members = [m for m in t if (m.isfile() or m.isdir()) and m.name.startswith(roots)]
+              names = {m.name for m in members}
+              required = {
+                  prefix + "sources/shiboken6/libshiboken/CMakeLists.txt",
+                  prefix + "sources/shiboken6/libshiboken/embed/embedding_generator.py",
+                  prefix + "build_scripts/__init__.py",
+                  prefix + "build_scripts/utils.py",
+                  prefix + "build_scripts/log.py",
+              }
+              if not required.issubset(names):
+                  raise RuntimeError("Expected Shiboken embed-generator inputs missing")
               t.extractall("src", members, filter="data")
           # Scope this probe to the library. The unused .pyd would require the generator and Clang.
           top = Path("src/pyside-setup-everywhere-src-6.11.1/sources/shiboken6/CMakeLists.txt")
