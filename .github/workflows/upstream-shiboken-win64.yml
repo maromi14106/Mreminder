@@ -139,3 +139,268 @@ jobs:
           '@ | & $py -I -
           Check 'Write complete metadata'
           "Rebuilt upstream Shiboken 6.11.1 (x64, CPython stable API, NumPy headers). DLL SHA-256: $sha. This is a build/metadata probe, not an application test." | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+      - name: Smoke test public wheels before and after a source-only rebuild
+        shell: pwsh
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          function Check([string]$stage) { if ($LASTEXITCODE -ne 0) { throw "$stage failed: exit $LASTEXITCODE" } }
+          function Fetch([string]$url, [string]$file, [string]$sha) {
+            curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 160 --output $file $url
+            Check "Download $file"
+            $actual = (Get-FileHash $file -Algorithm SHA256).Hash
+            if ($actual -ne $sha) { throw "SHA-256 mismatch: $file ($actual)" }
+            Write-Host "$file SHA256 $actual"
+          }
+          $work = Join-Path $env:RUNNER_TEMP 'shb6111-public'
+          Set-Location $work
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Visual Studio 2022 toolset missing' }
+          Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=amd64 -host_arch=amd64'
+          $env:VSLANG = '1033'
+          if ($env:VSCMD_ARG_TGT_ARCH -notin @('x64','amd64')) { throw 'x64 target is required' }
+          $pyItem = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python\3.12.*\x64\python.exe" | Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $pyItem) { throw 'Hosted CPython 3.12 x64 missing' }
+          $py = $pyItem.FullName
+          $pyRoot = $pyItem.DirectoryName
+          $env:PATH = "$pyRoot;$env:PATH"
+          $sb = 'shiboken6-6.11.1-cp310-abi3-win_amd64.whl'
+          $ess = 'pyside6_essentials-6.11.1-cp310-abi3-win_amd64.whl'
+          Fetch "https://files.pythonhosted.org/packages/52/b5/3f6fb2ee65b534193fb4ef713dd619dc31dadff5d12c16979a7699ad58be/$sb" $sb 'c2c6863aa80ec18c0f82cea3417837b279cdc60024ac17123461dc9042577df7'
+          Fetch "https://files.pythonhosted.org/packages/64/0e/b663ecc96ca57b5c91b83b6615d6b174380b0faf30338125c26e053d6aa7/$ess" $ess '63311bd48e32c584599ab04b9ef7c324082374cd2c9fa533f978fb893bb47e40'
+          # Essentials supplies the PySide6 package; the metapackage and Addons
+          # are not needed to exercise Core, GUI, Widgets, and Network.
+          $stageDir = Join-Path $work 'public-wheel-fixture'
+          & $py -I -m pip --isolated --disable-pip-version-check --no-cache-dir install --no-index --no-deps --no-compile --target $stageDir ".\$sb" ".\$ess"
+          Check 'Stage pinned public wheels in scratch'
+          $fixture = Join-Path $stageDir 'shiboken6\shiboken6.abi3.dll'
+          $vendor = (Get-FileHash $fixture -Algorithm SHA256).Hash
+          if ($vendor -ne '47F4F9B44C95037565DD14F4BE04F350F20C53C05483B750E0BE867C39A7441E') { throw 'Wrong vendor DLL in fixture' }
+          $clean = (Resolve-Path 'build/libshiboken/shiboken6.abi3.dll').Path
+          $cleanHash = (Get-FileHash $clean -Algorithm SHA256).Hash
+          if ($cleanHash -eq $vendor) { throw 'Expected separately built runtime file' }
+          $backup = Join-Path $work 'vendor.shiboken6.abi3.dll.safe-copy'
+          Copy-Item -LiteralPath $fixture -Destination $backup
+          $markerValue = 'shiboken-6.11.1-public-probe-marker-v1'
+          $markerSource = (Resolve-Path 'src/pyside-setup-everywhere-src-6.11.1/sources/shiboken6/shibokenmodule/files.dir/shibokensupport/signature/layout.py').Path
+          $sourceBytes = [IO.File]::ReadAllBytes($markerSource)
+          $sourceHash = (Get-FileHash $markerSource -Algorithm SHA256).Hash
+          @'
+          import ctypes as c
+          import hashlib
+          import inspect
+          import json
+          import os
+          from pathlib import Path
+          import struct
+          import subprocess
+          import sys
+
+          MARKER = "shiboken-6.11.1-public-probe-marker-v1"
+
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          def check(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+
+          def loaded_modules():
+              from ctypes import wintypes as w
+              k32 = c.WinDLL("kernel32", use_last_error=True)
+              k32.GetCurrentProcess.argtypes = []
+              k32.GetCurrentProcess.restype = w.HANDLE
+              k32.K32EnumProcessModules.argtypes = [w.HANDLE, c.POINTER(w.HMODULE), w.DWORD, c.POINTER(w.DWORD)]
+              k32.K32EnumProcessModules.restype = w.BOOL
+              k32.GetModuleFileNameW.argtypes = [w.HMODULE, w.LPWSTR, w.DWORD]
+              k32.GetModuleFileNameW.restype = w.DWORD
+              modules = (w.HMODULE * 1024)()
+              used = w.DWORD()
+              if not k32.K32EnumProcessModules(k32.GetCurrentProcess(), modules, c.sizeof(modules), c.byref(used)):
+                  raise c.WinError(c.get_last_error())
+              count, remainder = divmod(used.value, c.sizeof(w.HMODULE))
+              check(0 < count <= len(modules) and remainder == 0, "Invalid loaded module count")
+              result = []
+              for h in modules[:count]:
+                  name = c.create_unicode_buffer(32768)
+                  length = k32.GetModuleFileNameW(h, name, len(name))
+                  check(0 < length < len(name), "Could not resolve loaded module file")
+                  result.append(Path(name.value).resolve(strict=True))
+              return result
+
+          def main(stage, fixture, expected):
+              check(sys.version_info[:2] == (3, 12) and struct.calcsize("P") == 8, "Expected 64-bit CPython 3.12")
+              check(stage in ("vendor", "rebuilt", "marker", "restored"), "Unexpected stage")
+              check(sys.platform == "win32", "Expected a Windows runner")
+              expected = expected.lower()
+              qt = fixture / "PySide6"
+              shb = fixture / "shiboken6"
+              plugins = qt / "plugins"
+              dll = shb / "shiboken6.abi3.dll"
+              check(sha(dll) == expected, "DLL bytes not as expected before import")
+              check(not (shb / "files.dir").exists(), "Unexpected external signature files")
+              check("SBK_EMBED" not in os.environ, "Unexpected embedding override")
+              sys.path.insert(0, str(fixture))
+              dll_dirs = [os.add_dll_directory(str(p)) for p in (shb, qt)]
+              import PySide6
+              import shiboken6
+              from PySide6 import QtCore, QtGui, QtNetwork, QtWidgets
+              from PySide6.support.signature import get_signature
+
+              for mod, path in (
+                  (PySide6, qt / "__init__.py"), (shiboken6, shb / "__init__.py"),
+                  (shiboken6.Shiboken, shb / "Shiboken.pyd"),
+                  (QtCore, qt / "QtCore.pyd"), (QtGui, qt / "QtGui.pyd"),
+                  (QtWidgets, qt / "QtWidgets.pyd"), (QtNetwork, qt / "QtNetwork.pyd"),
+              ):
+                  check(Path(mod.__file__).resolve(strict=True) == path.resolve(strict=True), "Unexpected Python module " + mod.__name__)
+              check(PySide6.__version__ == shiboken6.__version__ == QtCore.qVersion() == "6.11.1", "Wrong wheel or Qt runtime version")
+
+              app = QtWidgets.QApplication([])
+              app.setQuitOnLastWindowClosed(False)
+              check(app.platformName() == "offscreen", "Unexpected Qt platform")
+              parent = QtWidgets.QWidget()
+              label = QtWidgets.QLabel("Public runner test", parent)
+              check(label.parent() is parent and shiboken6.isValid(label), "Unexpected Qt ownership")
+              pointer, = shiboken6.getCppPointer(label)
+              check(shiboken6.wrapInstance(pointer, QtWidgets.QLabel) is label, "Wrapper identity did not round-trip")
+              parent.resize(140, 70)
+              parent.show()
+              app.processEvents()
+              check(parent.isVisible() and parent.width() == 140, "Offscreen widget did not initialize")
+              image = QtGui.QImage(2, 2, QtGui.QImage.Format.Format_RGB32)
+              image.fill(QtGui.QColor("navy"))
+              check(image.pixelColor(1, 1).name() == "#000080", "QtGui pixel round-trip failed")
+              check(QtNetwork.QHostAddress("127.0.0.1").isLoopback(), "QtNetwork loopback value parse failed")
+
+              class Signals(QtCore.QObject):
+                  tick = QtCore.Signal(int)
+
+              values = []
+              source = Signals()
+              loop = QtCore.QEventLoop()
+
+              def receive(value):
+                  values.append(value)
+                  loop.quit()
+
+              source.tick.connect(receive)
+              watchdog = QtCore.QTimer()
+              watchdog.setSingleShot(True)
+              watchdog.timeout.connect(loop.quit)
+              watchdog.start(1500)
+              QtCore.QTimer.singleShot(0, lambda: source.tick.emit(37))
+              loop.exec()
+              watchdog.stop()
+              check(values == [37], "Qt timer/signal failed")
+
+              sig = get_signature(QtWidgets.QWidget.resize)
+              overloads = sig if isinstance(sig, (list, tuple)) else [sig]
+              check(overloads and all(isinstance(s, inspect.Signature) for s in overloads), "No usable native resize signature")
+              check(any([*s.parameters][-2:] == ["w", "h"] for s in overloads), "Expected resize(w, h) overload missing")
+              layout = sys.modules.get("shibokensupport.signature.layout")
+              check(layout is not None and type(layout.__loader__).__name__ == "EmbeddableZipImporter", "Signature module was not embedded")
+              marker = getattr(layout, "UPSTREAM_CI_PROBE_MARKER", None)
+              check(marker == (MARKER if stage == "marker" else None), "Wrong embedded marker for " + stage)
+
+              import_paths = loaded_modules()
+              module_evidence = {}
+              for p in (
+                  dll, shb / "Shiboken.pyd",
+                  qt / "Qt6Core.dll", qt / "Qt6Gui.dll", qt / "Qt6Widgets.dll", qt / "Qt6Network.dll",
+                  plugins / "platforms" / "qoffscreen.dll",
+              ):
+                  found = [m for m in import_paths if m.name.casefold() == p.name.casefold()]
+                  check(found == [p.resolve(strict=True)], "Loaded module path mismatch for " + p.name + ": " + str(found))
+                  module_evidence[p.name] = {"fixture_path": p.relative_to(fixture).as_posix(), "sha256": sha(found[0])}
+              check(module_evidence[dll.name]["sha256"] == expected, "Loaded DLL bytes not as expected")
+              vc_runtime = {name: [{"loaded_from": str(p), "sha256": sha(p)}
+                                   for p in import_paths if p.name.casefold() == name]
+                            for name in ("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")}
+              shiboken6.delete(parent)
+              check(not shiboken6.isValid(parent) and not shiboken6.isValid(label), "Qt parent deletion did not invalidate its child")
+              app.processEvents()
+              # Keep the directory handles alive through all runtime tests.
+              check(len(dll_dirs) == 2, "Scope lost DLL directories")
+              print("PUBLIC_CI_SMOKE_PASS " + json.dumps({
+                  "stage": stage, "dll_sha256": expected, "loaded_from": str(dll.resolve()),
+                  "qt_version": QtCore.qVersion(), "python": sys.version.split()[0],
+                  "platform": app.platformName(), "signature": [str(s) for s in overloads],
+                  "marker": marker, "modules": module_evidence, "timer_values": values,
+                  "parent_and_child_invalidated": True, "windows_vc_runtime": vc_runtime,
+              }, sort_keys=True), flush=True)
+
+          if __name__ == "__main__":
+              if sys.argv[1] == "--child":
+                  main(sys.argv[2], Path(sys.argv[3]).resolve(strict=True), sys.argv[4])
+              else:
+                  stage, path, expected = sys.argv[1:]
+                  fixture = Path(path).resolve(strict=True)
+                  qt = fixture / "PySide6"
+                  shb = fixture / "shiboken6"
+                  env = {k: v for k, v in os.environ.items()
+                         if not k.upper().startswith(("QT_", "QML", "SHIBOKEN", "PYSIDE", "SBK_", "PYTHON"))}
+                  win = Path(os.environ["SystemRoot"])
+                  env["PATH"] = os.pathsep.join(str(p) for p in (Path(sys.executable).parent, qt, shb, win / "System32", win))
+                  env["QT_QPA_PLATFORM"] = "offscreen"
+                  env["QT_PLUGIN_PATH"] = str(qt / "plugins")
+                  env["QT_QPA_PLATFORM_PLUGIN_PATH"] = str(qt / "plugins" / "platforms")
+                  subprocess.run([sys.executable, "-I", "-S", "-B", "-X", "faulthandler",
+                                  str(Path(__file__).resolve(strict=True)), "--child", stage, path, expected],
+                                 cwd=fixture.parent, env=env, timeout=40, check=True)
+          '@ | Set-Content 'public-windows-smoke.py' -Encoding utf8NoBOM
+          function Smoke([string]$variant, [string]$hash) {
+            & $py -I -S -B 'public-windows-smoke.py' $variant $stageDir $hash
+            Check "Windows smoke for $variant"
+          }
+          function Put([string]$file, [string]$hash) {
+            if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $hash) { throw 'Source DLL hash mismatch' }
+            Copy-Item -LiteralPath $file -Destination $fixture -Force
+            if ((Get-FileHash $fixture -Algorithm SHA256).Hash -ne $hash) { throw 'Fixture DLL hash mismatch' }
+          }
+          function Get-Exports([string]$path) {
+            $out = & dumpbin.exe /nologo /exports $path
+            Check 'Read DLL exports'
+            $exports = @($out | ForEach-Object {
+              if ($_ -match '^\s*(\d+)\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]{8}\s+(\S+)(?:\s.*)?$') {
+                $Matches[1] + ':' + $Matches[2].Trim()
+              }
+            })
+            if ($exports.Count -ne 451) { throw "Expected 451 DLL exports; found $($exports.Count)" }
+            return $exports
+          }
+          $vendorExports = Get-Exports $fixture
+          $cleanExports = Get-Exports $clean
+          if (($vendorExports -join "`n") -cne ($cleanExports -join "`n")) { throw 'Clean rebuild export names/ordinals differ from vendor' }
+          $baselinePassed = $false
+          try {
+            Smoke 'vendor' $vendor
+            $baselinePassed = $true
+            Put $clean $cleanHash
+            Smoke 'rebuilt' $cleanHash
+            $markerText = [Text.Encoding]::ASCII.GetBytes("`nUPSTREAM_CI_PROBE_MARKER = '$markerValue'`n")
+            [IO.File]::WriteAllBytes($markerSource, [byte[]]($sourceBytes + $markerText))
+            if ((Get-FileHash $markerSource -Algorithm SHA256).Hash -eq $sourceHash) { throw 'Marker source did not change' }
+            cmake --build build --target libshiboken --parallel 3
+            Check 'Build with the embedded Python source marker'
+            $markedHash = (Get-FileHash $clean -Algorithm SHA256).Hash
+            if ($markedHash -in @($cleanHash, $vendor)) { throw 'Marker rebuild did not produce a distinct DLL' }
+            $markedExports = Get-Exports $clean
+            if (($cleanExports -join "`n") -cne ($markedExports -join "`n")) { throw 'Marker rebuild changed export names/ordinals' }
+            Put $clean $markedHash
+            Smoke 'marker' $markedHash
+          } finally {
+            try {
+              [IO.File]::WriteAllBytes($markerSource, $sourceBytes)
+              if ((Get-FileHash $markerSource -Algorithm SHA256).Hash -ne $sourceHash) { throw 'Original source not restored' }
+              Write-Host "PUBLIC_CI_PROBE_SOURCE_RESTORED_SHA256 $sourceHash"
+            } finally {
+              Put $backup $vendor
+              Write-Host "PUBLIC_CI_VENDOR_RESTORED_SHA256 $vendor"
+              if ($baselinePassed) { Smoke 'restored' $vendor }
+            }
+          }
+          'Four separate Windows Python processes passed: vendor, rebuilt, embedded source marker, restored vendor. Only public wheel fixtures; no app, clean-runtime proof, or binary upload.' | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
