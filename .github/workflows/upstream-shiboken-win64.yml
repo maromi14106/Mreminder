@@ -1,0 +1,118 @@
+name: Public Shiboken Windows rebuild probe
+
+on:
+  push:
+    branches: [ci/shiboken-win64-rebuild-probe]
+    paths: [.github/workflows/upstream-shiboken-win64.yml]
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - name: Build the upstream runtime and report PE metadata
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ProgressPreference = 'SilentlyContinue'
+          function Check([string]$stage) { if ($LASTEXITCODE -ne 0) { throw "$stage failed: exit $LASTEXITCODE" } }
+          function Fetch([string]$url, [string]$file, [string]$sha) {
+            curl.exe --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 2 --connect-timeout 20 --max-time 240 --output $file $url
+            Check "Download $file"
+            $actual = (Get-FileHash $file -Algorithm SHA256).Hash
+            if ($actual -ne $sha) { throw "SHA-256 mismatch: $file ($actual)" }
+            Write-Host "$file SHA256 $actual"
+          }
+          $work = Join-Path $env:RUNNER_TEMP 'shb6111-public'
+          $null = New-Item -ItemType Directory -Path $work
+          Set-Location $work
+          Write-Host "Runner $env:ImageOS $env:ImageVersion"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products '*' -version '[17.0,18.0)' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw 'Visual Studio 2022 x64 toolset missing' }
+          Import-Module "$vs\Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
+          Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=amd64 -host_arch=amd64'
+          $env:VSLANG = '1033'
+          Write-Host "MSVC $env:VCToolsVersion | Windows SDK $env:WindowsSDKVersion | arch $env:VSCMD_ARG_TGT_ARCH"
+          if ($env:VSCMD_ARG_TGT_ARCH -notin @('x64','amd64')) { throw 'x64 target is required' }
+          cmake --version
+          Check 'cmake version'
+          ninja --version
+          Check 'ninja version'
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python\3.12.*\x64\python.exe" | Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+          if (-not $py) { throw 'Hosted CPython 3.12 x64 missing' }
+          $pyRoot = $py.DirectoryName
+          $py = $py.FullName
+          & $py -I -c "import struct,sys; print(sys.version); assert sys.version_info[:2] == (3,12) and struct.calcsize('P') == 8"
+          Check 'CPython x64'
+          $srcName = 'pyside-setup-everywhere-src-6.11.1'
+          Fetch "https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.11.1-src/$srcName.tar.xz" 'source.tar.xz' '6ffd9835bb0dd2c56f061d62f1616bb1707cfc0202b80e3165d6be087f3965e2'
+          Fetch 'https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6111/qt6_6111_msvc2022_64/qt.qt6.6111.win64_msvc2022_64/6.11.1-0-202605090529qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z' 'qtbase.7z' '7f97edc3937fec7383eb865e010ed5128155bf9c80a563abca450860f3e9bef5'
+          Fetch 'https://files.pythonhosted.org/packages/89/ea/00537f599eb230771157bc509f6ea5b2dddf05d4b09f9d2f1d7096a18781/numpy-2.2.0-cp312-cp312-win_amd64.whl' 'numpy.whl' '3a4199f519e57d517ebd48cb76b36c82da0360781c6a0353e64c0cac30ecaad3'
+          @'
+          from pathlib import Path
+          from tarfile import open as opent
+          from zipfile import ZipFile
+          with opent("source.tar.xz") as t:
+              members = [m for m in t if (m.isfile() or m.isdir()) and m.name.startswith("pyside-setup-everywhere-src-6.11.1/sources/shiboken6/")]
+              assert any(m.name.endswith("/libshiboken/CMakeLists.txt") for m in members)
+              t.extractall("src", members, filter="data")
+          with ZipFile("numpy.whl") as z:
+              files = [n for n in z.namelist() if n.startswith("numpy/_core/include/") and ".." not in Path(n).parts]
+              assert "numpy/_core/include/numpy/arrayobject.h" in files
+              z.extractall("np", files)
+          '@ | & $py -I -
+          Check 'Extract source and NumPy headers'
+          7z x qtbase.7z '-osdk' -y -bso0 -bsp0
+          Check 'Extract Qt SDK'
+          $configs = @(Get-ChildItem sdk -Recurse -Filter 'Qt6Config.cmake' -File | Where-Object { $_.Directory.Name -eq 'Qt6' })
+          if ($configs.Count -ne 1) { throw "Expected one Qt6 SDK config; found $($configs.Count)" }
+          $qt = $configs[0].Directory.Parent.Parent.Parent.FullName
+          $qtBin = Join-Path $qt bin
+          $env:PATH = "$qtBin;$pyRoot;$env:PATH"
+          $src = (Resolve-Path "src/$srcName/sources/shiboken6").Path
+          $np = (Resolve-Path 'np/numpy/_core/include').Path
+          cmake -S $src -B build -G Ninja '-DCMAKE_BUILD_TYPE=Release' '-DCMAKE_C_COMPILER=cl' '-DCMAKE_CXX_COMPILER=cl' "-DCMAKE_PREFIX_PATH=$qt" "-DQt6_DIR=$($configs[0].DirectoryName)" "-DPython_EXECUTABLE=$py" "-DPython_ROOT_DIR=$pyRoot" '-DUSE_PYTHON_VERSION=3.12' '-DFORCE_LIMITED_API=ON' '-DBUILD_TESTS=OFF' "-DNUMPY_INCLUDE_DIR=$np" '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON'
+          Check 'Configure'
+          cmake --build build --target libshiboken --parallel 3
+          Check 'Build libshiboken'
+          $commands = & ninja -C build -t commands libshiboken
+          Check 'Inspect upstream link command'
+          $commands | Select-Object -Last 1 | Write-Output
+          $dlls = @(Get-ChildItem build -Recurse -File -Filter 'shiboken6.abi3.dll')
+          if ($dlls.Count -ne 1) { throw "Expected one ABI3 DLL; found $($dlls.Count)" }
+          $dll = $dlls[0].FullName
+          $sha = (Get-FileHash $dll -Algorithm SHA256).Hash
+          Write-Host "PUBLIC_CI_DLL_SHA256 $sha"
+          foreach ($name in @('signature_bootstrap_inc.h','signature_inc.h','sbkversion.h','compile_commands.json')) {
+            $item = @(Get-ChildItem build -Recurse -File -Filter $name)
+            if ($item.Count -ne 1) { throw "Unexpected count for $name" }
+            Write-Host "$name SHA256 $((Get-FileHash $item[0].FullName -Algorithm SHA256).Hash)"
+          }
+          $compile = Get-Content 'build/compile_commands.json' -Raw
+          if ($compile -notmatch 'Py_LIMITED_API=0x030a0000' -or $compile -notmatch 'HAVE_NUMPY') { throw 'Missing limited-API or NumPy compilation definition' }
+          foreach ($mode in @('headers','exports','imports','dependents')) {
+            $out = & dumpbin.exe /nologo "/$mode" $dll
+            Check "dumpbin /$mode"
+            $out | Set-Content "$mode.txt" -Encoding utf8NoBOM
+            if ($mode -eq 'headers') { if (($out -join "\n") -notmatch '8664 machine \(x64\)') { throw 'Not an AMD64 DLL' } }
+            if ($mode -eq 'dependents') {
+              if (-not ($out -match '^\s*python3\.dll\s*$') -or $out -match '^\s*python3[0-9]+\.dll\s*$') { throw 'Unexpected CPython DLL dependency' }
+            }
+          }
+          # Plain text, gzip-compressed in small chunks so exact decorated names
+          # survive log rendering. No binary, application or source archive upload.
+          @'
+          import base64,gzip,hashlib,json,pathlib
+          report={k:pathlib.Path(k+".txt").read_text(encoding="utf-8") for k in ("headers","exports","imports","dependents")}
+          raw=json.dumps(report,ensure_ascii=True,sort_keys=True).encode("ascii")
+          print("PUBLIC_CI_REPORT_SHA256 "+hashlib.sha256(raw).hexdigest())
+          enc=base64.b64encode(gzip.compress(raw,mtime=0)).decode("ascii")
+          for i in range(0,len(enc),512):
+              print("PUBLIC_CI_REPORT_CHUNK %04d %s"%(i//512,enc[i:i+512]))
+          print("PUBLIC_CI_REPORT_END")
+          '@ | & $py -I -
+          Check 'Write complete metadata'
+          "Rebuilt upstream Shiboken 6.11.1 (x64, CPython stable API, NumPy headers). DLL SHA-256: $sha. This is a build/metadata probe, not an application test." | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
