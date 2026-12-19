@@ -52,6 +52,7 @@ jobs:
           Fetch 'https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6111/qt6_6111_msvc2022_64/qt.qt6.6111.win64_msvc2022_64/6.11.1-0-202605090529qtbase-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z' 'qtbase.7z' '7f97edc3937fec7383eb865e010ed5128155bf9c80a563abca450860f3e9bef5'
           Fetch 'https://files.pythonhosted.org/packages/89/ea/00537f599eb230771157bc509f6ea5b2dddf05d4b09f9d2f1d7096a18781/numpy-2.2.0-cp312-cp312-win_amd64.whl' 'numpy.whl' '3a4199f519e57d517ebd48cb76b36c82da0360781c6a0353e64c0cac30ecaad3'
           @'
+          from hashlib import sha256
           from pathlib import Path
           from tarfile import open as opent
           from zipfile import ZipFile
@@ -59,6 +60,16 @@ jobs:
               members = [m for m in t if (m.isfile() or m.isdir()) and m.name.startswith("pyside-setup-everywhere-src-6.11.1/sources/shiboken6/")]
               assert any(m.name.endswith("/libshiboken/CMakeLists.txt") for m in members)
               t.extractall("src", members, filter="data")
+          # Scope this probe to the library. The unused .pyd would require the generator and Clang.
+          top = Path("src/pyside-setup-everywhere-src-6.11.1/sources/shiboken6/CMakeLists.txt")
+          original = top.read_bytes()
+          if sha256(original).hexdigest() != "255ecb005c32627922e37f2c5b4c317551e488bac883c4cf3558da0392e44b70":
+              raise RuntimeError("Unexpected upstream CMake entry point")
+          line = b"add_subdirectory(shibokenmodule) # Uses libshiboken\n"
+          if original.count(line) != 1:
+              raise RuntimeError("Unexpected upstream shibokenmodule target declaration")
+          top.write_bytes(original.replace(line, b"# shibokenmodule omitted for the standalone library probe\n", 1))
+          print("Probe-only CMake scope: omitted shibokenmodule; libshiboken sources and target unchanged")
           with ZipFile("numpy.whl") as z:
               files = [n for n in z.namelist() if n.startswith("numpy/_core/include/") and ".." not in Path(n).parts]
               assert "numpy/_core/include/numpy/arrayobject.h" in files
